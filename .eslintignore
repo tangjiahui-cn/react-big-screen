@@ -1,1 +1,7 @@
-/public/
+node_modules
+packages/editor/public/
+packages/editor/es/
+packages/editor/types/
+packages/editor/dist/
+apps/playground/dist/
+dist/
