@@ -10,6 +10,7 @@ docs-dist
 .env
 
 # build product
+.turbo
 packages/editor/umd
 packages/editor/es
 packages/editor/cjs

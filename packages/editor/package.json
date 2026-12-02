@@ -10,8 +10,9 @@
   "types": "./types/src/export/index.d.ts",
   "scripts": {
     "dev": "cross-env vite",
-    "build": "tsc -b && vite build",
-    "build:analyzer": "tsc -b && cross-env mode=analyzer pnpm build",
+    "build": "pnpm build:lib",
+    "build:app": "tsc -b && vite build",
+    "build:analyzer": "cross-env mode=analyzer pnpm build:app",
     "build:esm": "tsc -b && cross-env LIB_MODE=1 vite build -c ./config/vite.buildESM.ts",
     "build-analysis:esm": "tsc -b && cross-env LIB_MODE=1 mode=analyzer vite build -c ./config/vite.buildESM.ts",
     "build:lib": "pnpm build:esm",

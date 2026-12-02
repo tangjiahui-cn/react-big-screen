@@ -31,6 +31,6 @@ pnpm build:playground
 playground 通过 `workspace:*` 消费 `@rbs-ai/editor` 的构建产物（`es/`、`types/`、`es/style.css`），不直接引用 `packages/editor/src`。因此单独运行 playground 前，必须先构建 editor SDK：
 
 ```sh
-pnpm --filter @rbs-ai/editor build:lib
+pnpm build:lib
 pnpm --filter @rbs-ai/playground dev
 ```

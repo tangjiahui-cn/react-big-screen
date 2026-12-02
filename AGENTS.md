@@ -48,16 +48,16 @@ openspec/              OpenSpec 规格与变更
 pnpm install            # 安装依赖（Node >=22，pnpm 11.26）
 pnpm dev                # 启动编辑器开发服务器，默认 http://localhost:11000
 pnpm dev:playground     # 构建 SDK 后启动 playground，默认 http://localhost:11001
-pnpm build              # 构建编辑器独立应用（tsc -b && vite build），产物 packages/editor/dist/
-pnpm build:lib          # 构建对外发布的 ESM SDK + 类型声明，产物 packages/editor/es/ 与 types/
-pnpm build:playground   # 构建 SDK 后构建 playground，产物 apps/playground/dist/
+pnpm build              # 构建编辑器独立应用（build:app），产物 packages/editor/dist/
+pnpm build:lib          # 通过 turbo 构建对外发布的 ESM SDK + 类型声明，产物 packages/editor/es/ 与 types/
+pnpm build:playground   # 通过 turbo 构建 SDK 后构建 playground，产物 apps/playground/dist/
 pnpm build:analyzer     # 构建并输出体积分析报告（build-analysis:esm 是 SDK 版）
 pnpm typecheck          # 类型检查（editor SDK → playground → 根 scripts）
 pnpm lint               # eslint 全量检查
 pnpm test               # vitest 全量运行
 pnpm preview            # 预览编辑器 dist/ 构建产物
 pnpm commit             # git add . + commitizen 交互式提交
-pnpm publish-npm        # 发布到 npm（校验登录 → build:lib → publish.sh）
+pnpm release            # 一键发布（预检 → 选版本 → 构建 → CHANGELOG → commit/tag → npm）
 ```
 
 ## 如何测试
