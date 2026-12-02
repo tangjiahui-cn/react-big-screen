@@ -1,3 +1,14 @@
+## [0.1.1](https://github.com/tangjiahui-cn/react-big-screen/compare/v0.0.30...v0.1.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* 修复预览态 instance.getComponentNode 始终空的问题 ([69ae8dc](https://github.com/tangjiahui-cn/react-big-screen/commit/69ae8dc1f6bbb2e7e44d3f7c488953b1c768ca0a))
+
+
+### Features
+
+* **release:** 增加一键发布脚本与 Turborepo 构建编排 ([ad466e2](https://github.com/tangjiahui-cn/react-big-screen/commit/ad466e2513021496a315c8a7b86b80f70fa0b943))
 
 ## [0.0.30](https://github.com/tangjiahui-cn/react-big-screen/compare/v0.0.29...v0.0.30) (2026-11-02)
 
