@@ -33,4 +33,4 @@
 - 代码：`scripts/release.ts`（新增）、`scripts/release.test.ts`（新增）、`scripts/publish.sh`（删除）、`scripts/checkLogin.sh`（删除）、根 `package.json`、`packages/editor/package.json`、`apps/playground/package.json`、`turbo.json`（新增）、`.gitignore`、`pnpm-lock.yaml`。
 - 依赖：新增 `turbo`（devDependency）；复用 `inquirer`、`tsx`、`conventional-changelog-cli`。
 - 文档：`AGENTS.md`、`docs/git-commit.md`。
-- 行为：发布从单包脚本变为根级锁步发布；每次发布一个新版本；不提供续发；不再 `npm unpublish`；发布成功后询问是否 push，默认不推送。
+- 行为：发布从单包脚本变为根级锁步发布；每次发布一个新版本；不提供续发；不再 `npm unpublish`；发布成功后询问是否 push，默认推送。

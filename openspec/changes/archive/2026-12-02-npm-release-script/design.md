@@ -121,7 +121,7 @@ conventional-changelog -p angular -k packages/editor/package.json -u -r 0 -i CHA
 
 新版本顺序：preflight → 选择版本 → 远程冲突检查 → bump → `turbo run build` → CHANGELOG → `git add -A` → commit `docs(.): publish version X` → tag `vX` → 逐包 publish → 结果汇总 → 询问 push。
 
-push 默认不执行。提交前工作区必须干净；不再使用 `git commit -am`。
+push 默认执行；用户选择不推送时跳过，`--yes` 使用默认值直接推送。提交前工作区必须干净；不再使用 `git commit -am`。
 
 ### 10. 失败处理
 

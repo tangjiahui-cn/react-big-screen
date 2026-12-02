@@ -570,25 +570,25 @@ async function publishPackages(
 }
 
 async function offerPush(version: string, yes: boolean): Promise<void> {
-  if (yes) {
-    return;
-  }
-
   const branch = currentBranch();
   if (!branch || branch === "HEAD") {
     return;
   }
 
-  const answer = await inquirer.prompt<{ push: boolean }>([
-    {
-      type: "confirm",
-      name: "push",
-      message: `推送 commit 和 tag 到 origin/${branch}？`,
-      default: false,
-    },
-  ]);
+  const shouldPush =
+    yes ||
+    (
+      await inquirer.prompt<{ push: boolean }>([
+        {
+          type: "confirm",
+          name: "push",
+          message: `推送 commit 和 tag 到 origin/${branch}？`,
+          default: true,
+        },
+      ])
+    ).push;
 
-  if (!answer.push) {
+  if (!shouldPush) {
     return;
   }
 

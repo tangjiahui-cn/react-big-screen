@@ -158,14 +158,19 @@
 
 ### Requirement: git 收尾
 
-新版本发布必须（MUST）创建一个包含版本与 CHANGELOG 的 commit，并创建 `v<version>` tag；发布成功后询问是否 push，默认不推送。
+新版本发布必须（MUST）创建一个包含版本与 CHANGELOG 的 commit，并创建 `v<version>` tag；发布成功后询问是否 push，默认推送。
 
 #### Scenario: 新版本收尾
 
 - **WHEN** 发布成功
 - **THEN** 产生一个 release commit 与 `v<version>` tag
 
-#### Scenario: push 默认关闭
+#### Scenario: push 默认开启
 
-- **WHEN** 发布完成后用户未确认推送
+- **WHEN** 发布完成后用户直接确认
+- **THEN** 推送 commit 和 tag 到 origin
+
+#### Scenario: 取消推送
+
+- **WHEN** 用户选择不推送
 - **THEN** 不执行 git push
