@@ -2,7 +2,7 @@
 
 ## Purpose
 
-定义在仓库根目录执行的一键发布能力，覆盖可发布包范围、主子包锁步版本、根 CHANGELOG、registry 预检、发布与续发，以及 Turborepo 构建编排和失败恢复。
+定义在仓库根目录执行的一键发布能力：每次发布一个新版本，主子包锁步，构建走 Turborepo，CHANGELOG 固定在根目录，发布前只检查远程版本冲突，逐包发布并输出结果。
 
 ## ADDED Requirements
 
@@ -13,7 +13,7 @@
 #### Scenario: 执行发布命令
 
 - **WHEN** 在仓库根目录执行 `pnpm release`
-- **THEN** 命令按预检、版本选择、构建、CHANGELOG、commit/tag、发布、校验的顺序执行
+- **THEN** 命令按预检、版本选择、远程冲突检查、构建、CHANGELOG、commit/tag、发布、结果汇总的顺序执行
 
 #### Scenario: 只打印计划
 
@@ -67,43 +67,29 @@
 - **WHEN** 用户在版本选择或确认阶段取消
 - **THEN** 工作区、git 与 registry 均保持不变
 
-### Requirement: registry 预检
+### Requirement: 远程版本冲突检查
 
-发布命令必须（MUST）在任何写操作前检查一次当前版本 V 的 registry 状态，逐个查询 `private === false` 包；每个请求超时为 5 秒，超时、网络错误、401、403 或 5xx 必须立即中止且不修改任何文件。
+发布命令必须（MUST）在修改版本前逐个查询可发布包在 registry 上的 latest，只有 latest 低于目标版本时才继续；latest 不低于目标版本或查询失败时必须中止。每个请求超时为 5 秒，不检查当前版本是否已发布，不提供续发。
 
-#### Scenario: 当前版本已全部发布
+#### Scenario: 远程版本低于目标
 
-- **WHEN** 当前版本 V 的所有可发布包都返回 200
-- **THEN** 输出当前版本已完成，并要求选择新版本
+- **WHEN** 远程 latest 为 0.1.0，目标版本为 0.1.1
+- **THEN** 继续发布
 
-#### Scenario: 当前版本部分发布
+#### Scenario: 远程版本不低于目标
 
-- **WHEN** 当前版本 V 中部分包返回 200、部分返回 404
-- **THEN** 输出发布状态“继续发布”，只补 404 的包
+- **WHEN** 远程 latest 大于或等于目标版本
+- **THEN** 中止发布，不修改任何文件
 
-#### Scenario: 当前版本全部未发布
+#### Scenario: 远程包不存在
 
-- **WHEN** 当前版本 V 的所有可发布包都返回 404
-- **THEN** 输出发布状态“待发布”，直接发布 V，不再 bump
+- **WHEN** registry 返回 404
+- **THEN** 视为没有冲突，继续发布
 
-#### Scenario: 请求超时
+#### Scenario: 查询超时或失败
 
-- **WHEN** 任一 registry 请求超过 5 秒
-- **THEN** 立即停止后续查询，输出超时信息并保持工作区不变
-
-### Requirement: 发布状态输出
-
-registry 预检完成后必须（MUST）输出发布状态，状态枚举固定为 `待发布` 与 `继续发布`；当前版本已完成只作为预检结果，不作为发布状态。
-
-#### Scenario: 待发布状态
-
-- **WHEN** 目标版本没有任何包发布
-- **THEN** 输出 `发布状态: 待发布`，并列出待发布包
-
-#### Scenario: 继续发布状态
-
-- **WHEN** 目标版本已有部分包发布
-- **THEN** 输出 `发布状态: 继续发布`，并分别列出已发布与待发布包
+- **WHEN** 任一 latest 查询超过 5 秒或返回未知状态
+- **THEN** 中止发布，不修改任何文件
 
 ### Requirement: 根 CHANGELOG
 
@@ -113,11 +99,6 @@ registry 预检完成后必须（MUST）输出发布状态，状态枚举固定�
 
 - **WHEN** 发布 0.1.1
 - **THEN** 根 `CHANGELOG.md` 顶部出现 0.1.1 段落，子目录不产生 CHANGELOG
-
-#### Scenario: 继续发布不重写
-
-- **WHEN** 发布状态为继续发布
-- **THEN** 不重新生成 CHANGELOG
 
 ### Requirement: 构建编排
 
@@ -133,38 +114,56 @@ registry 预检完成后必须（MUST）输出发布状态，状态枚举固定�
 - **WHEN** 任一包构建失败
 - **THEN** 恢复版本号，不生成 CHANGELOG、不 commit、不打 tag、不发布
 
-### Requirement: 发布与续发
+### Requirement: 逐包发布
 
-发布命令必须（MUST）只发布待发布包，使用 `pnpm -r publish --access public --no-git-checks` 并带显式 `--filter`；发布后必须逐包校验 registry，失败时输出已发布与未发布清单。
+发布命令必须（MUST）按 workspace 依赖顺序逐个发布可发布包，npm publish 返回成功即视为该包发布成功，不查询 registry 判断发布结果。
 
-#### Scenario: 部分发布失败
+#### Scenario: 全部成功
 
-- **WHEN** 部分包发布成功后另一个包失败
-- **THEN** 输出已发布与未发布清单，并提示执行 `pnpm release --publish-only` 续发
+- **WHEN** 每个包的 npm publish 都返回 0
+- **THEN** 所有包记录为发布成功
 
-#### Scenario: 全部已发布
+#### Scenario: 部分失败
 
-- **WHEN** 目标版本的所有包都在 registry 上
-- **THEN** 续发命令不再发布任何包，直接结束
+- **WHEN** 某个包的 npm publish 返回非 0
+- **THEN** 记录该包失败，继续发布其余包，并保留已创建的错误信息
 
-#### Scenario: 目标版本已被占用
+### Requirement: 发布结果汇总
 
-- **WHEN** 发布没有产生任何新包
-- **THEN** 判定为失败并提示检查版本，不得报告成功
+发布完成后必须（MUST）打印每个子包的发布结果，并在末尾输出总结：全部成功为 `v<version>：全部发布成功`，否则为 `v<version>：发布成功 <N> 个，失败 <M> 个`；存在失败时进程以非 0 退出。
+
+#### Scenario: 全部成功
+
+- **WHEN** 所有包发布成功
+- **THEN** 末尾输出 `v<version>：全部发布成功`
+
+#### Scenario: 部分失败
+
+- **WHEN** 部分包发布失败
+- **THEN** 打印每个包的结果，末尾输出 `v<version>：发布成功 <N> 个，失败 <M> 个`，并以非 0 退出
+
+### Requirement: 发布失败处理
+
+发布命令必须（MUST）不在发布失败后自动重试、续发或回滚已创建的 commit/tag；错误由用户排查，并在下一次发布新版本时解决。
+
+#### Scenario: 发布失败
+
+- **WHEN** 某个包发布失败
+- **THEN** 保留当前版本、commit 与 tag，输出结果并退出非 0，不提示续发
+
+#### Scenario: 下一次发布
+
+- **WHEN** 用户修复问题后再次执行 `pnpm release`
+- **THEN** 基于当前版本 bump 到下一个新版本，不复用上一次失败的版本
 
 ### Requirement: git 收尾
 
-新版本发布必须（MUST）创建一个包含版本与 CHANGELOG 的 commit，并创建 `v<version>` tag；继续发布不得重复 commit 或 tag；发布成功后询问是否 push，默认不推送。
+新版本发布必须（MUST）创建一个包含版本与 CHANGELOG 的 commit，并创建 `v<version>` tag；发布成功后询问是否 push，默认不推送。
 
 #### Scenario: 新版本收尾
 
-- **WHEN** 全新发布成功
+- **WHEN** 发布成功
 - **THEN** 产生一个 release commit 与 `v<version>` tag
-
-#### Scenario: 继续发布
-
-- **WHEN** 发布状态为继续发布
-- **THEN** 不创建新的 commit 或 tag
 
 #### Scenario: push 默认关闭
 

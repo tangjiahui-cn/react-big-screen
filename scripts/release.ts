@@ -1,23 +1,19 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, readFileSync, rmSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import inquirer from "inquirer";
 
 const ROOT_DIR = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const REGISTRY_TIMEOUT_MS = 5000;
-const PUBLISH_SUMMARY_FILE = "pnpm-publish-summary.json";
 const CHANGELOG_FILE = "CHANGELOG.md";
 
 export type BumpKind = "patch" | "minor" | "major";
-export type RegistryState = "published" | "missing" | "unknown";
-export type ReleaseState = "complete" | "resume" | "new" | "unknown";
 
 /** 发布命令的已解析选项 */
 export interface ReleaseOptions {
   help: boolean;
   dryRun: boolean;
-  publishOnly: boolean;
   yes: boolean;
   bump?: BumpKind;
 }
@@ -33,14 +29,22 @@ export interface WorkspacePackage {
   version: string;
   dir: string;
   publishable: boolean;
+  dependencies: string[];
 }
 
-/** 单个包的 registry 查询结果 */
-export interface RegistryResult {
-  pkg: WorkspacePackage;
-  state: RegistryState;
+/** 远程 latest 查询结果 */
+export interface RemoteLatest {
+  state: "ok" | "missing" | "unknown";
+  version?: string;
   status?: number;
   detail?: string;
+}
+
+/** 单个包的发布结果 */
+export interface PublishResult {
+  pkg: WorkspacePackage;
+  ok: boolean;
+  error?: string;
 }
 
 /** pnpm ls 输出的包条目 */
@@ -51,18 +55,11 @@ export interface WorkspaceListingEntry {
   private?: boolean;
 }
 
-/** pnpm publish summary 中的包 */
-export interface PublishedPackage {
-  name: string;
-  version: string;
-}
-
 export const USAGE = [
   "Usage: pnpm release [options]",
   "",
   "Options:",
   "  --bump <patch|minor|major>  指定版本范围，跳过交互选择",
-  "  --publish-only              只补发当前版本未发布的包",
   "  --dry-run                   只输出发布计划，不修改文件",
   "  --yes                       跳过确认",
   "  -h, --help                  显示帮助",
@@ -73,7 +70,6 @@ export function parseArgs(argv: string[]): ParsedArgs {
   const options: ReleaseOptions = {
     help: false,
     dryRun: false,
-    publishOnly: false,
     yes: false,
   };
 
@@ -87,9 +83,6 @@ export function parseArgs(argv: string[]): ParsedArgs {
         break;
       case "--dry-run":
         options.dryRun = true;
-        break;
-      case "--publish-only":
-        options.publishOnly = true;
         break;
       case "--yes":
         options.yes = true;
@@ -108,10 +101,6 @@ export function parseArgs(argv: string[]): ParsedArgs {
     }
   }
 
-  if (options.publishOnly && options.bump) {
-    return { kind: "error", message: "[ERROR] --publish-only 不能与 --bump 同时使用" };
-  }
-
   if (options.help) {
     return { kind: "help" };
   }
@@ -125,16 +114,17 @@ function isBumpKind(value: string | undefined): value is BumpKind {
 
 const VERSION_PATTERN = /^(\d+)\.(\d+)\.(\d+)$/;
 
+function parseVersion(version: string): [number, number, number] {
+  const match = VERSION_PATTERN.exec(version);
+  if (!match) {
+    throw new Error(`无法解析版本号: ${version}`);
+  }
+  return [Number(match[1]), Number(match[2]), Number(match[3])];
+}
+
 /** 计算下一版本号 */
 export function computeNextVersion(current: string, bump: BumpKind): string {
-  const match = VERSION_PATTERN.exec(current);
-  if (!match) {
-    throw new Error(`无法解析版本号: ${current}`);
-  }
-
-  let major = Number(match[1]);
-  let minor = Number(match[2]);
-  let patch = Number(match[3]);
+  let [major, minor, patch] = parseVersion(current);
 
   if (bump === "major") {
     major += 1;
@@ -148,6 +138,16 @@ export function computeNextVersion(current: string, bump: BumpKind): string {
   }
 
   return `${major}.${minor}.${patch}`;
+}
+
+/** 比较两个版本号，a 大于 b 返回正数 */
+export function compareVersions(a: string, b: string): number {
+  const [aMajor, aMinor, aPatch] = parseVersion(a);
+  const [bMajor, bMinor, bPatch] = parseVersion(b);
+
+  if (aMajor !== bMajor) return aMajor - bMajor;
+  if (aMinor !== bMinor) return aMinor - bMinor;
+  return aPatch - bPatch;
 }
 
 /** 校验所有包版本一致并返回该版本 */
@@ -168,10 +168,19 @@ export function assertAlignedVersions(packages: Array<{ name: string; version: s
   return baseline.version;
 }
 
+const DEPENDENCY_FIELDS = ["dependencies", "optionalDependencies", "peerDependencies"] as const;
+
 /** 从 pnpm ls 条目与原始 package.json 构建包信息 */
 export function buildWorkspacePackages(
   entries: WorkspaceListingEntry[],
-  readManifest: (dir: string) => { name?: unknown; version?: unknown; private?: unknown },
+  readManifest: (dir: string) => {
+    name?: unknown;
+    version?: unknown;
+    private?: unknown;
+    dependencies?: Record<string, string>;
+    optionalDependencies?: Record<string, string>;
+    peerDependencies?: Record<string, string>;
+  },
 ): WorkspacePackage[] {
   return entries.map((entry) => {
     const manifest = readManifest(entry.path);
@@ -182,52 +191,57 @@ export function buildWorkspacePackages(
       throw new Error(`无法读取包信息: ${entry.path}`);
     }
 
+    const dependencies = Array.from(
+      new Set(DEPENDENCY_FIELDS.flatMap((field) => Object.keys(manifest[field] ?? {}))),
+    );
+
     return {
       name,
       version,
       dir: entry.path,
       publishable: manifest.private === false,
+      dependencies,
     };
   });
 }
 
-/** 生成 registry 版本查询地址 */
-export function packageVersionUrl(registry: string, name: string, version: string): string {
+/** 生成 registry latest 查询地址 */
+export function packageLatestUrl(registry: string, name: string): string {
   const base = registry.replace(/\/+$/, "");
-  return `${base}/${encodeURIComponent(name)}/${encodeURIComponent(version)}`;
+  return `${base}/${encodeURIComponent(name)}/latest`;
 }
 
-export interface CheckPackageVersionOptions {
+export interface FetchRemoteLatestOptions {
   registry: string;
   name: string;
-  version: string;
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
 }
 
-/** 查询单个包版本在 registry 上的状态 */
-export async function checkPackageVersion(
-  options: CheckPackageVersionOptions,
-): Promise<Omit<RegistryResult, "pkg">> {
+/** 查询包在 registry 上的 latest 版本 */
+export async function fetchRemoteLatest(options: FetchRemoteLatestOptions): Promise<RemoteLatest> {
   const fetchImpl = options.fetchImpl ?? fetch;
   const timeoutMs = options.timeoutMs ?? REGISTRY_TIMEOUT_MS;
 
   try {
-    const response = await fetchImpl(
-      packageVersionUrl(options.registry, options.name, options.version),
-      {
-        headers: { accept: "application/json" },
-        signal: AbortSignal.timeout(timeoutMs),
-      },
-    );
+    const response = await fetchImpl(packageLatestUrl(options.registry, options.name), {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
 
-    if (response.status === 200) {
-      return { state: "published", status: 200 };
-    }
     if (response.status === 404) {
       return { state: "missing", status: 404 };
     }
-    return { state: "unknown", status: response.status, detail: `HTTP ${response.status}` };
+    if (response.status !== 200) {
+      return { state: "unknown", status: response.status, detail: `HTTP ${response.status}` };
+    }
+
+    const body = (await response.json()) as { version?: unknown };
+    if (typeof body.version !== "string") {
+      return { state: "unknown", status: 200, detail: "响应缺少 version" };
+    }
+
+    return { state: "ok", version: body.version, status: 200 };
   } catch (error) {
     const errorName = error instanceof Error ? error.name : "";
     const detail = error instanceof Error ? error.message : String(error);
@@ -239,66 +253,40 @@ export async function checkPackageVersion(
   }
 }
 
-/** 根据 registry 结果判断发布状态 */
-export function summarizeReleaseState(results: Array<{ state: RegistryState }>): ReleaseState {
-  if (results.length === 0 || results.some((result) => result.state === "unknown")) {
-    return "unknown";
+/** 按 workspace 依赖顺序排列待发布包 */
+export function sortPublishOrder(packages: WorkspacePackage[]): WorkspacePackage[] {
+  const byName = new Map(packages.map((pkg) => [pkg.name, pkg]));
+  const result: WorkspacePackage[] = [];
+  const visited = new Set<string>();
+  const visiting = new Set<string>();
+
+  const visit = (pkg: WorkspacePackage) => {
+    if (visited.has(pkg.name) || visiting.has(pkg.name)) {
+      return;
+    }
+
+    visiting.add(pkg.name);
+    for (const dependency of pkg.dependencies) {
+      const target = byName.get(dependency);
+      if (target) {
+        visit(target);
+      }
+    }
+    visiting.delete(pkg.name);
+    visited.add(pkg.name);
+    result.push(pkg);
+  };
+
+  for (const pkg of packages) {
+    visit(pkg);
   }
 
-  const published = results.filter((result) => result.state === "published").length;
-
-  if (published === 0) {
-    return "new";
-  }
-  if (published === results.length) {
-    return "complete";
-  }
-  return "resume";
+  return result;
 }
 
-/** 选择本次需要发布的包 */
-export function selectPendingPackages(
-  state: ReleaseState,
-  results: RegistryResult[],
-  publishable: WorkspacePackage[],
-): WorkspacePackage[] {
-  if (state === "resume") {
-    return results.filter((result) => result.state === "missing").map((result) => result.pkg);
-  }
-  return state === "unknown" ? [] : publishable;
-}
-
-/** 判断本次是否需要生成 CHANGELOG 与 commit/tag */
-export function shouldWriteReleaseArtifacts(
-  state: ReleaseState,
-  publishOnly: boolean,
-  tagAlreadyExists: boolean,
-): boolean {
-  if (publishOnly || state === "resume") {
-    return false;
-  }
-  if (state === "complete") {
-    return true;
-  }
-  return state === "new" && !tagAlreadyExists;
-}
-
-/** 判断 --publish-only 是否无事可做 */
-export function shouldSkipPublishOnly(state: ReleaseState, publishOnly: boolean): boolean {
-  return publishOnly && state === "complete";
-}
-
-/** 生成递归发布参数 */
-export function buildPublishArgs(pending: Array<{ name: string }>): string[] {
-  return [
-    "-r",
-    "publish",
-    "--access",
-    "public",
-    "--no-git-checks",
-    "--report-summary",
-    ...pending.flatMap((pkg) => ["--filter", pkg.name]),
-  ];
+/** 生成单个包的发布参数 */
+export function buildPublishArgs(pkg: { name: string }): string[] {
+  return ["--filter", pkg.name, "publish", "--access", "public", "--no-git-checks"];
 }
 
 /** 生成根 CHANGELOG 参数 */
@@ -330,21 +318,21 @@ export function selectChangelogPackage(packages: WorkspacePackage[]): WorkspaceP
   return selected;
 }
 
-/** 解析 pnpm publish summary */
-export function parsePublishSummary(raw: string): PublishedPackage[] {
-  const parsed = JSON.parse(raw) as { publishedPackages?: unknown };
-  if (!Array.isArray(parsed.publishedPackages)) {
-    return [];
+/** 格式化单个包的发布结果 */
+export function formatPublishResult(result: PublishResult, version: string): string {
+  const name = `${result.pkg.name}@${version}`;
+  return result.ok ? `  ✔ ${name}` : `  ✖ ${name}  ${result.error ?? ""}`.trimEnd();
+}
+
+/** 格式化发布总结 */
+export function formatReleaseSummary(version: string, results: PublishResult[]): string {
+  const failed = results.filter((result) => !result.ok).length;
+
+  if (failed === 0) {
+    return `v${version}：全部发布成功`;
   }
 
-  return parsed.publishedPackages.flatMap((item) => {
-    if (typeof item !== "object" || item === null) {
-      return [];
-    }
-
-    const { name, version } = item as { name?: unknown; version?: unknown };
-    return typeof name === "string" && typeof version === "string" ? [{ name, version }] : [];
-  });
+  return `v${version}：发布成功 ${results.length - failed} 个，失败 ${failed} 个`;
 }
 
 export type RunCommand = (command: string, args: string[], cwd?: string) => void;
@@ -478,37 +466,33 @@ function createSpinner(text: string): { stop: () => void } {
   };
 }
 
-async function checkRegistry(
+async function ensureRemoteNotAhead(
   packages: WorkspacePackage[],
-  version: string,
+  targetVersion: string,
   registry: string,
-  phase: "preflight" | "verify" = "preflight",
-): Promise<RegistryResult[]> {
-  const results: RegistryResult[] = [];
-
+): Promise<void> {
   for (const pkg of packages) {
-    const spinner = createSpinner(`检查 ${pkg.name}@${version}`);
-    const result = await checkPackageVersion({ registry, name: pkg.name, version });
+    const spinner = createSpinner(`检查 ${pkg.name} 远程版本`);
+    const remote = await fetchRemoteLatest({ registry, name: pkg.name });
     spinner.stop();
 
-    if (result.state === "unknown") {
-      console.error(`✖ ${pkg.name}@${version} ${result.detail ?? ""}`.trim());
-      throw new ReleaseError(
-        phase === "preflight"
-          ? "registry 状态未知，未做任何修改。请更换网络环境后重试"
-          : "发布后 registry 校验超时，请恢复网络后手动确认",
-      );
+    if (remote.state === "unknown") {
+      console.error(`✖ ${pkg.name} ${remote.detail ?? ""}`.trim());
+      throw new ReleaseError("registry 状态未知，未做任何修改。请更换网络环境后重试");
     }
 
-    console.log(
-      `  ${result.state === "published" ? "✔" : "✖"} ${pkg.name}@${version} ${
-        result.state === "published" ? "已发布" : "待发布"
-      }`,
-    );
-    results.push({ pkg, ...result });
-  }
+    if (remote.state === "missing") {
+      console.log(`  ✔ ${pkg.name} 远程无版本`);
+      continue;
+    }
 
-  return results;
+    if (compareVersions(remote.version as string, targetVersion) >= 0) {
+      console.error(`  ✖ ${pkg.name} 远程 ${remote.version} >= 目标 ${targetVersion}`);
+      throw new ReleaseError(`远程版本冲突：${pkg.name}@${remote.version}`);
+    }
+
+    console.log(`  ✔ ${pkg.name} 远程 ${remote.version} < 目标 ${targetVersion}`);
+  }
 }
 
 async function chooseBump(current: string): Promise<BumpKind> {
@@ -541,136 +525,48 @@ async function confirmRelease(message: string, yes: boolean): Promise<boolean> {
   return answer.ok;
 }
 
-function formatPackages(packages: WorkspacePackage[], version: string): string {
-  return packages.map((pkg) => `${pkg.name}@${version}`).join(", ") || "无";
-}
-
 function printPlan(params: {
-  state: ReleaseState;
-  publishOnly: boolean;
   currentVersion: string;
   targetVersion: string;
   packages: WorkspacePackage[];
-  pending: WorkspacePackage[];
-  published: WorkspacePackage[];
-  needsArtifacts: boolean;
+  publishable: WorkspacePackage[];
 }): void {
-  const status = params.state === "resume" ? "继续发布" : "待发布";
-  const versionLine =
-    params.state === "complete"
-      ? `${params.currentVersion} -> ${params.targetVersion}`
-      : params.targetVersion;
-
-  console.log(`ℹ 发布状态: ${status}`);
-  console.log(`  版本      ${versionLine}`);
-
-  if (params.state === "resume") {
-    console.log(`  已发布    ${formatPackages(params.published, params.targetVersion)}`);
-  }
-
-  console.log(`  待发布    ${formatPackages(params.pending, params.targetVersion)}`);
-
-  if (params.state !== "resume") {
-    console.log(
-      `  仅同步    ${params.packages
-        .filter((pkg) => !pkg.publishable)
-        .map((pkg) => pkg.name)
-        .join(", ")}`,
-    );
-  }
-
-  if (params.needsArtifacts) {
-    console.log(`  changelog ${CHANGELOG_FILE}`);
-    console.log(`  tag       ${buildTag(params.targetVersion)}`);
-  } else if (params.publishOnly || params.state === "resume") {
-    console.log("  changelog 不重新生成");
-    console.log("  git       不重新提交、不重新打 tag");
-  } else {
-    console.log("  changelog 复用已有 tag，不重新生成");
-    console.log("  git       不重新提交、不重新打 tag");
-  }
+  console.log(`ℹ 发布版本: ${params.currentVersion} -> ${params.targetVersion}`);
+  console.log(
+    `  发布      ${params.publishable
+      .map((pkg) => `${pkg.name}@${params.targetVersion}`)
+      .join(", ")}`,
+  );
+  console.log(
+    `  仅同步    ${params.packages
+      .filter((pkg) => !pkg.publishable)
+      .map((pkg) => pkg.name)
+      .join(", ")}`,
+  );
+  console.log(`  changelog ${CHANGELOG_FILE}`);
+  console.log(`  tag       ${buildTag(params.targetVersion)}`);
 }
 
-/** 生成部分发布失败的输出 */
-export function formatPartialReport(
+async function publishPackages(
+  packages: WorkspacePackage[],
   version: string,
-  published: WorkspacePackage[],
-  pending: WorkspacePackage[],
-): string[] {
-  const lines = [
-    "发布未完成",
-    `  版本      ${version}`,
-    `  已发布    ${formatPackages(published, version)}`,
-    `  未发布    ${formatPackages(pending, version)}`,
-  ];
+): Promise<PublishResult[]> {
+  const results: PublishResult[] = [];
 
-  if (pending.length > 0) {
-    lines.push("  续发      pnpm release --publish-only");
+  for (const pkg of sortPublishOrder(packages)) {
+    try {
+      runInherit("pnpm", buildPublishArgs(pkg));
+      results.push({ pkg, ok: true });
+    } catch (error) {
+      results.push({
+        pkg,
+        ok: false,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
   }
 
-  return lines;
-}
-
-function printPartial(
-  version: string,
-  published: WorkspacePackage[],
-  pending: WorkspacePackage[],
-): void {
-  console.error(formatPartialReport(version, published, pending).join("\n"));
-}
-
-async function publishPending(
-  pending: WorkspacePackage[],
-  version: string,
-  registry: string,
-): Promise<void> {
-  const summaryPath = join(ROOT_DIR, PUBLISH_SUMMARY_FILE);
-  let commandError: Error | undefined;
-
-  try {
-    runInherit("pnpm", buildPublishArgs(pending));
-  } catch (error) {
-    commandError = error instanceof Error ? error : new Error(String(error));
-  }
-
-  try {
-    const results = await checkRegistry(pending, version, registry, "verify");
-    const published = results
-      .filter((result) => result.state === "published")
-      .map((result) => result.pkg);
-    const missing = results
-      .filter((result) => result.state !== "published")
-      .map((result) => result.pkg);
-
-    if (commandError) {
-      if (missing.length === 0) {
-        console.error(`! pnpm publish 退出异常，但所有包已上线: ${commandError.message}`);
-        return;
-      }
-      printPartial(version, published, missing);
-      throw new ReleaseError("发布未完成");
-    }
-
-    if (missing.length > 0) {
-      printPartial(version, published, missing);
-      throw new ReleaseError("发布后校验失败");
-    }
-
-    const summary = existsSync(summaryPath)
-      ? parsePublishSummary(readFileSync(summaryPath, "utf8"))
-      : [];
-
-    if (summary.length === 0) {
-      throw new ReleaseError("没有新包被发布，目标版本可能已存在");
-    }
-    if (summary.length < pending.length) {
-      throw new ReleaseError(
-        `本次实际发布 ${summary.length} 个包，少于待发布 ${pending.length} 个`,
-      );
-    }
-  } finally {
-    rmSync(summaryPath, { force: true });
-  }
+  return results;
 }
 
 async function offerPush(version: string, yes: boolean): Promise<void> {
@@ -740,59 +636,17 @@ export async function runRelease(argv: string[]): Promise<number> {
     const registry = getRegistry();
     console.log(`✔ registry: ${registry}`);
 
-    const results = await checkRegistry(publishable, currentVersion, registry);
-    const state = summarizeReleaseState(results);
+    const bump = options.bump ?? (await chooseBump(currentVersion));
+    const targetVersion = computeNextVersion(currentVersion, bump);
 
-    if (state === "unknown") {
-      throw new ReleaseError("registry 状态未知，未做任何修改");
+    if (tagExists(targetVersion)) {
+      throw new ReleaseError(`tag ${buildTag(targetVersion)} 已存在`);
     }
 
-    let targetVersion = currentVersion;
-    const pending = selectPendingPackages(state, results, publishable);
+    await ensureRemoteNotAhead(publishable, targetVersion, registry);
 
-    if (state === "complete") {
-      if (shouldSkipPublishOnly(state, options.publishOnly)) {
-        console.log("ℹ 所有包已发布，无需补发");
-        return 0;
-      }
+    printPlan({ currentVersion, targetVersion, packages, publishable });
 
-      const bump = options.bump ?? (await chooseBump(currentVersion));
-      targetVersion = computeNextVersion(currentVersion, bump);
-
-      if (tagExists(targetVersion)) {
-        throw new ReleaseError(`tag ${buildTag(targetVersion)} 已存在`);
-      }
-
-      console.log(`ℹ 当前版本 ${currentVersion} 已完成，目标版本 ${targetVersion}`);
-    } else if (state === "resume") {
-      console.log("ℹ 发布状态: 继续发布");
-    } else {
-      console.log("ℹ 发布状态: 待发布");
-    }
-
-    const needsArtifacts = shouldWriteReleaseArtifacts(
-      state,
-      options.publishOnly,
-      tagExists(targetVersion),
-    );
-
-    printPlan({
-      state,
-      publishOnly: options.publishOnly,
-      currentVersion,
-      targetVersion,
-      packages,
-      pending,
-      published: results
-        .filter((result) => result.state === "published")
-        .map((result) => result.pkg),
-      needsArtifacts,
-    });
-
-    if (pending.length === 0) {
-      console.log("ℹ 没有待发布包");
-      return 0;
-    }
     if (options.dryRun) {
       console.log("ℹ dry-run，未执行任何修改");
       return 0;
@@ -805,50 +659,51 @@ export async function runRelease(argv: string[]): Promise<number> {
     const versionPaths = getVersionPaths(packages);
     let bumped = false;
     let committed = false;
-    let artifactsStarted = false;
 
     try {
-      if (state === "complete") {
-        bumped = true;
-        exec("pnpm", ["version", "-r", targetVersion]);
-        const updatedVersion = assertAlignedVersions(loadWorkspacePackages(ROOT_DIR));
-        if (updatedVersion !== targetVersion) {
-          throw new Error(`版本更新失败: ${updatedVersion}`);
-        }
-        console.log(`✔ 版本已更新 ${targetVersion}`);
+      bumped = true;
+      exec("pnpm", ["version", "-r", targetVersion]);
+      const updatedVersion = assertAlignedVersions(loadWorkspacePackages(ROOT_DIR));
+      if (updatedVersion !== targetVersion) {
+        throw new Error(`版本更新失败: ${updatedVersion}`);
       }
+      console.log(`✔ 版本已更新 ${targetVersion}`);
 
       runInherit("pnpm", ["exec", "turbo", "run", "build"]);
 
-      if (needsArtifacts) {
-        artifactsStarted = true;
-        const changelogPkg = selectChangelogPackage(publishable);
-        exec(
-          "pnpm",
-          buildChangelogArgs(
-            join(changelogPkg.dir, "package.json"),
-            join(ROOT_DIR, CHANGELOG_FILE),
-          ),
+      const changelogPkg = selectChangelogPackage(publishable);
+      exec(
+        "pnpm",
+        buildChangelogArgs(join(changelogPkg.dir, "package.json"), join(ROOT_DIR, CHANGELOG_FILE)),
+      );
+      console.log("✔ CHANGELOG 已更新");
+
+      exec("git", ["add", "-A"]);
+      runInherit("git", ["commit", "-m", buildCommitMessage(targetVersion)]);
+      committed = true;
+
+      try {
+        exec("git", ["tag", buildTag(targetVersion)]);
+      } catch {
+        throw new ReleaseError(
+          `tag 创建失败，commit 已保留，请手动执行 git tag ${buildTag(targetVersion)}`,
         );
-        console.log("✔ CHANGELOG 已更新");
-
-        exec("git", ["add", "-A"]);
-        runInherit("git", ["commit", "-m", buildCommitMessage(targetVersion)]);
-        committed = true;
-
-        try {
-          exec("git", ["tag", buildTag(targetVersion)]);
-        } catch {
-          throw new ReleaseError(
-            `tag 创建失败，commit 已保留，请手动执行 git tag ${buildTag(targetVersion)}`,
-          );
-        }
-        console.log(`✔ 已提交并打 tag ${buildTag(targetVersion)}`);
       }
+      console.log(`✔ 已提交并打 tag ${buildTag(targetVersion)}`);
 
-      await publishPending(pending, targetVersion, registry);
+      const results = await publishPackages(publishable, targetVersion);
+
+      console.log("\n发布结果");
+      for (const result of results) {
+        console.log(formatPublishResult(result, targetVersion));
+      }
+      console.log(`\n${formatReleaseSummary(targetVersion, results)}`);
+
+      if (results.some((result) => !result.ok)) {
+        return 1;
+      }
     } catch (error) {
-      if (!committed && (bumped || artifactsStarted)) {
+      if (!committed && bumped) {
         restorePaths(
           versionPaths,
           (command, args, cwd) => {
@@ -859,13 +714,6 @@ export async function runRelease(argv: string[]): Promise<number> {
         console.error("✖ 已恢复本次改动，未提交、未打 tag、未发布");
       }
       throw error;
-    }
-
-    console.log("\n完成");
-    console.log(`  版本      ${targetVersion}`);
-    console.log(`  已发布    ${formatPackages(pending, targetVersion)}`);
-    if (needsArtifacts) {
-      console.log(`  tag       ${buildTag(targetVersion)}`);
     }
 
     await offerPush(targetVersion, options.yes);

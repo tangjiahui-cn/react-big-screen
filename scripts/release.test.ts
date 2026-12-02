@@ -6,19 +6,17 @@ import {
   buildPublishArgs,
   buildTag,
   buildWorkspacePackages,
-  checkPackageVersion,
+  compareVersions,
   computeNextVersion,
-  formatPartialReport,
-  packageVersionUrl,
+  fetchRemoteLatest,
+  formatPublishResult,
+  formatReleaseSummary,
+  packageLatestUrl,
   parseArgs,
-  parsePublishSummary,
   restorePaths,
   selectChangelogPackage,
-  selectPendingPackages,
-  shouldSkipPublishOnly,
-  shouldWriteReleaseArtifacts,
-  summarizeReleaseState,
-  type RegistryResult,
+  sortPublishOrder,
+  type PublishResult,
   type WorkspacePackage,
 } from "./release";
 
@@ -38,25 +36,37 @@ describe("computeNextVersion", () => {
   });
 });
 
+describe("compareVersions", () => {
+  it("orders versions", () => {
+    expect(compareVersions("0.1.0", "0.1.1")).toBeLessThan(0);
+    expect(compareVersions("0.2.0", "0.1.9")).toBeGreaterThan(0);
+    expect(compareVersions("1.0.0", "1.0.0")).toBe(0);
+  });
+
+  it("rejects an unparsable version", () => {
+    expect(() => compareVersions("1.0", "1.0.0")).toThrow("无法解析版本号");
+  });
+});
+
 describe("parseArgs", () => {
   it("returns defaults", () => {
     expect(parseArgs([])).toEqual({
       kind: "options",
-      options: { help: false, dryRun: false, publishOnly: false, yes: false },
+      options: { help: false, dryRun: false, yes: false },
     });
   });
 
   it("parses flags", () => {
-    expect(parseArgs(["--dry-run", "--publish-only", "--yes"])).toEqual({
+    expect(parseArgs(["--dry-run", "--yes"])).toEqual({
       kind: "options",
-      options: { help: false, dryRun: true, publishOnly: true, yes: true },
+      options: { help: false, dryRun: true, yes: true },
     });
   });
 
   it("parses --bump", () => {
     expect(parseArgs(["--bump", "minor"])).toEqual({
       kind: "options",
-      options: { help: false, dryRun: false, publishOnly: false, yes: false, bump: "minor" },
+      options: { help: false, dryRun: false, yes: false, bump: "minor" },
     });
   });
 
@@ -71,10 +81,10 @@ describe("parseArgs", () => {
     });
   });
 
-  it("rejects --publish-only with --bump", () => {
-    expect(parseArgs(["--publish-only", "--bump", "patch"])).toEqual({
+  it("rejects removed options", () => {
+    expect(parseArgs(["--publish-only"])).toEqual({
       kind: "error",
-      message: "[ERROR] --publish-only 不能与 --bump 同时使用",
+      message: "[ERROR] 未知参数: --publish-only",
     });
   });
 
@@ -112,10 +122,25 @@ describe("assertAlignedVersions", () => {
 });
 
 describe("buildWorkspacePackages", () => {
-  it("uses the raw private field", () => {
-    const manifests: Record<string, { name: string; version: string; private?: boolean }> = {
+  it("uses the raw private field and dependency fields", () => {
+    const manifests: Record<
+      string,
+      {
+        name: string;
+        version: string;
+        private?: boolean;
+        dependencies?: Record<string, string>;
+        optionalDependencies?: Record<string, string>;
+      }
+    > = {
       "/repo": { name: "root", version: "0.1.0", private: true },
-      "/repo/packages/editor": { name: "@rbs-ai/editor", version: "0.1.0", private: false },
+      "/repo/packages/editor": {
+        name: "@rbs-ai/editor",
+        version: "0.1.0",
+        private: false,
+        dependencies: { react: "^18.0.0" },
+        optionalDependencies: { "@rbs-ai/utils": "workspace:*" },
+      },
       "/repo/packages/plain": { name: "plain", version: "0.1.0" },
     };
     const packages = buildWorkspacePackages(
@@ -128,6 +153,8 @@ describe("buildWorkspacePackages", () => {
       ["@rbs-ai/editor", true],
       ["plain", false],
     ]);
+    expect(packages[1].dependencies).toEqual(["react", "@rbs-ai/utils"]);
+    expect(packages[2].dependencies).toEqual([]);
   });
 
   it("prefers the raw manifest over the listing", () => {
@@ -145,6 +172,7 @@ describe("buildWorkspacePackages", () => {
       version: "0.1.0",
       dir: "/repo/pkg",
       publishable: true,
+      dependencies: [],
     });
   });
 
@@ -155,41 +183,39 @@ describe("buildWorkspacePackages", () => {
   });
 });
 
-describe("packageVersionUrl", () => {
+describe("packageLatestUrl", () => {
   it("encodes scoped package names", () => {
-    expect(packageVersionUrl("https://registry.npmjs.org/", "@rbs-ai/editor", "0.1.1")).toBe(
-      "https://registry.npmjs.org/%40rbs-ai%2Feditor/0.1.1",
+    expect(packageLatestUrl("https://registry.npmjs.org/", "@rbs-ai/editor")).toBe(
+      "https://registry.npmjs.org/%40rbs-ai%2Feditor/latest",
     );
   });
 });
 
-describe("checkPackageVersion", () => {
-  function fetchReturning(status: number): typeof fetch {
-    return vi.fn(async () => ({ status })) as unknown as typeof fetch;
+describe("fetchRemoteLatest", () => {
+  function fetchReturning(status: number, body?: unknown): typeof fetch {
+    return vi.fn(async () => ({ status, json: async () => body })) as unknown as typeof fetch;
   }
 
-  it("reports a published version", async () => {
-    const fetchImpl = fetchReturning(200);
+  it("returns the remote latest version", async () => {
+    const fetchImpl = fetchReturning(200, { version: "0.1.0" });
     await expect(
-      checkPackageVersion({
+      fetchRemoteLatest({
         registry: "https://registry.npmjs.org",
         name: "@rbs-ai/editor",
-        version: "0.1.1",
         fetchImpl,
       }),
-    ).resolves.toEqual({ state: "published", status: 200 });
+    ).resolves.toEqual({ state: "ok", version: "0.1.0", status: 200 });
     expect(fetchImpl).toHaveBeenCalledWith(
-      "https://registry.npmjs.org/%40rbs-ai%2Feditor/0.1.1",
+      "https://registry.npmjs.org/%40rbs-ai%2Feditor/latest",
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
   });
 
-  it("reports a missing version", async () => {
+  it("reports a missing package", async () => {
     await expect(
-      checkPackageVersion({
+      fetchRemoteLatest({
         registry: "https://registry.npmjs.org",
         name: "@rbs-ai/editor",
-        version: "0.1.1",
         fetchImpl: fetchReturning(404),
       }),
     ).resolves.toEqual({ state: "missing", status: 404 });
@@ -197,13 +223,22 @@ describe("checkPackageVersion", () => {
 
   it.each([401, 403, 500])("reports HTTP %i as unknown", async (status) => {
     await expect(
-      checkPackageVersion({
+      fetchRemoteLatest({
         registry: "https://registry.npmjs.org",
         name: "@rbs-ai/editor",
-        version: "0.1.1",
         fetchImpl: fetchReturning(status),
       }),
     ).resolves.toEqual({ state: "unknown", status, detail: `HTTP ${status}` });
+  });
+
+  it("rejects a response without version", async () => {
+    await expect(
+      fetchRemoteLatest({
+        registry: "https://registry.npmjs.org",
+        name: "@rbs-ai/editor",
+        fetchImpl: fetchReturning(200, {}),
+      }),
+    ).resolves.toEqual({ state: "unknown", status: 200, detail: "响应缺少 version" });
   });
 
   it("reports a timeout as unknown", async () => {
@@ -215,10 +250,9 @@ describe("checkPackageVersion", () => {
     }) as unknown as typeof fetch;
 
     await expect(
-      checkPackageVersion({
+      fetchRemoteLatest({
         registry: "https://registry.npmjs.org",
         name: "@rbs-ai/editor",
-        version: "0.1.1",
         fetchImpl,
         timeoutMs: 5000,
       }),
@@ -231,54 +265,60 @@ describe("checkPackageVersion", () => {
     }) as unknown as typeof fetch;
 
     await expect(
-      checkPackageVersion({
+      fetchRemoteLatest({
         registry: "https://registry.npmjs.org",
         name: "@rbs-ai/editor",
-        version: "0.1.1",
         fetchImpl,
       }),
     ).resolves.toEqual({ state: "unknown", detail: "getaddrinfo ENOTFOUND" });
   });
 });
 
-describe("summarizeReleaseState", () => {
-  it("returns complete when every package is published", () => {
-    expect(summarizeReleaseState([{ state: "published" }, { state: "published" }])).toBe(
-      "complete",
-    );
+function workspacePackage(
+  name: string,
+  dependencies: string[] = [],
+  publishable = true,
+): WorkspacePackage {
+  return { name, version: "0.1.2", dir: `/repo/packages/${name}`, publishable, dependencies };
+}
+
+describe("sortPublishOrder", () => {
+  it("publishes dependencies before dependents", () => {
+    const editor = workspacePackage("@rbs-ai/editor");
+    const utils = workspacePackage("@rbs-ai/utils", ["@rbs-ai/editor"]);
+    const components = workspacePackage("@rbs-ai/components", ["@rbs-ai/editor"]);
+
+    expect(sortPublishOrder([components, editor, utils]).map((pkg) => pkg.name)).toEqual([
+      "@rbs-ai/editor",
+      "@rbs-ai/components",
+      "@rbs-ai/utils",
+    ]);
   });
 
-  it("returns resume when part of the packages are published", () => {
-    expect(summarizeReleaseState([{ state: "published" }, { state: "missing" }])).toBe("resume");
+  it("does not loop on a dependency cycle", () => {
+    const a = workspacePackage("a", ["b"]);
+    const b = workspacePackage("b", ["a"]);
+    const order = sortPublishOrder([a, b]);
+
+    expect(order).toHaveLength(2);
+    expect(order.map((pkg) => pkg.name).sort()).toEqual(["a", "b"]);
   });
 
-  it("returns new when no package is published", () => {
-    expect(summarizeReleaseState([{ state: "missing" }, { state: "missing" }])).toBe("new");
-  });
-
-  it("returns unknown for unknown or empty results", () => {
-    expect(summarizeReleaseState([{ state: "published" }, { state: "unknown" }])).toBe("unknown");
-    expect(summarizeReleaseState([])).toBe("unknown");
+  it("returns an empty list", () => {
+    expect(sortPublishOrder([])).toEqual([]);
   });
 });
 
 describe("buildPublishArgs", () => {
-  it("filters the explicit pending packages", () => {
-    const args = buildPublishArgs([{ name: "@rbs-ai/editor" }, { name: "@rbs-ai/components" }]);
-
-    expect(args).toEqual([
-      "-r",
+  it("targets a single package", () => {
+    expect(buildPublishArgs({ name: "@rbs-ai/editor" })).toEqual([
+      "--filter",
+      "@rbs-ai/editor",
       "publish",
       "--access",
       "public",
       "--no-git-checks",
-      "--report-summary",
-      "--filter",
-      "@rbs-ai/editor",
-      "--filter",
-      "@rbs-ai/components",
     ]);
-    expect(args).not.toContain("--force");
   });
 });
 
@@ -302,24 +342,14 @@ describe("buildChangelogArgs", () => {
 });
 
 describe("selectChangelogPackage", () => {
-  const editor: WorkspacePackage = {
-    name: "@rbs-ai/editor",
-    version: "0.1.0",
-    dir: "/repo/packages/editor",
-    publishable: true,
-  };
-  const other: WorkspacePackage = {
-    name: "@rbs-ai/components",
-    version: "0.1.0",
-    dir: "/repo/packages/components",
-    publishable: true,
-  };
-
   it("prefers the editor package", () => {
+    const editor = workspacePackage("@rbs-ai/editor");
+    const other = workspacePackage("@rbs-ai/components");
     expect(selectChangelogPackage([other, editor])).toBe(editor);
   });
 
   it("falls back to the first publishable package", () => {
+    const other = workspacePackage("@rbs-ai/components");
     expect(selectChangelogPackage([other])).toBe(other);
   });
 
@@ -328,22 +358,35 @@ describe("selectChangelogPackage", () => {
   });
 });
 
-describe("parsePublishSummary", () => {
-  it("parses published packages", () => {
-    expect(
-      parsePublishSummary(
-        JSON.stringify({ publishedPackages: [{ name: "@rbs-ai/editor", version: "0.1.1" }] }),
-      ),
-    ).toEqual([{ name: "@rbs-ai/editor", version: "0.1.1" }]);
+describe("publish result formatting", () => {
+  it("formats a successful package", () => {
+    const result: PublishResult = { pkg: workspacePackage("@rbs-ai/editor"), ok: true };
+    expect(formatPublishResult(result, "0.1.2")).toBe("  ✔ @rbs-ai/editor@0.1.2");
   });
 
-  it("treats an empty summary as no packages", () => {
-    expect(parsePublishSummary(JSON.stringify({ publishedPackages: [] }))).toEqual([]);
-    expect(parsePublishSummary(JSON.stringify({}))).toEqual([]);
+  it("formats a failed package", () => {
+    const result: PublishResult = {
+      pkg: workspacePackage("@rbs-ai/editor"),
+      ok: false,
+      error: "退出码 1",
+    };
+    expect(formatPublishResult(result, "0.1.2")).toBe("  ✖ @rbs-ai/editor@0.1.2  退出码 1");
   });
 
-  it("rejects malformed JSON", () => {
-    expect(() => parsePublishSummary("{")).toThrow();
+  it("summarizes a full success", () => {
+    const results: PublishResult[] = [
+      { pkg: workspacePackage("@rbs-ai/editor"), ok: true },
+      { pkg: workspacePackage("@rbs-ai/components"), ok: true },
+    ];
+    expect(formatReleaseSummary("0.1.2", results)).toBe("v0.1.2：全部发布成功");
+  });
+
+  it("summarizes a partial failure", () => {
+    const results: PublishResult[] = [
+      { pkg: workspacePackage("@rbs-ai/editor"), ok: true },
+      { pkg: workspacePackage("@rbs-ai/components"), ok: false, error: "退出码 1" },
+    ];
+    expect(formatReleaseSummary("0.1.2", results)).toBe("v0.1.2：发布成功 1 个，失败 1 个");
   });
 });
 
@@ -368,100 +411,10 @@ describe("restorePaths", () => {
 
 describe("release metadata", () => {
   it("builds the commit message", () => {
-    expect(buildCommitMessage("0.1.1")).toBe("docs(.): publish version 0.1.1");
+    expect(buildCommitMessage("0.1.2")).toBe("docs(.): publish version 0.1.2");
   });
 
   it("builds the tag", () => {
-    expect(buildTag("0.1.1")).toBe("v0.1.1");
-  });
-});
-
-describe("selectPendingPackages", () => {
-  const editor: WorkspacePackage = {
-    name: "@rbs-ai/editor",
-    version: "0.1.1",
-    dir: "/repo/packages/editor",
-    publishable: true,
-  };
-  const components: WorkspacePackage = {
-    name: "@rbs-ai/components",
-    version: "0.1.1",
-    dir: "/repo/packages/components",
-    publishable: true,
-  };
-  const results: RegistryResult[] = [
-    { pkg: editor, state: "published", status: 200 },
-    { pkg: components, state: "missing", status: 404 },
-  ];
-
-  it("returns only the missing packages for resume", () => {
-    expect(selectPendingPackages("resume", results, [editor, components])).toEqual([components]);
-  });
-
-  it.each(["complete", "new"] as const)("returns every publishable package for %s", (state) => {
-    expect(selectPendingPackages(state, results, [editor, components])).toEqual([
-      editor,
-      components,
-    ]);
-  });
-
-  it("returns no packages for unknown", () => {
-    expect(selectPendingPackages("unknown", results, [editor, components])).toEqual([]);
-  });
-});
-
-describe("shouldWriteReleaseArtifacts", () => {
-  it.each([
-    ["complete", false, false, true],
-    ["complete", true, false, false],
-    ["new", false, false, true],
-    ["new", false, true, false],
-    ["new", true, false, false],
-    ["resume", false, true, false],
-  ] as const)("%s publishOnly=%s tagExists=%s", (state, publishOnly, tagExists, expected) => {
-    expect(shouldWriteReleaseArtifacts(state, publishOnly, tagExists)).toBe(expected);
-  });
-});
-
-describe("shouldSkipPublishOnly", () => {
-  it("skips only when the current version is complete", () => {
-    expect(shouldSkipPublishOnly("complete", true)).toBe(true);
-    expect(shouldSkipPublishOnly("complete", false)).toBe(false);
-    expect(shouldSkipPublishOnly("resume", true)).toBe(false);
-    expect(shouldSkipPublishOnly("new", true)).toBe(false);
-  });
-});
-
-describe("formatPartialReport", () => {
-  const editor: WorkspacePackage = {
-    name: "@rbs-ai/editor",
-    version: "0.1.1",
-    dir: "/repo/packages/editor",
-    publishable: true,
-  };
-  const components: WorkspacePackage = {
-    name: "@rbs-ai/components",
-    version: "0.1.1",
-    dir: "/repo/packages/components",
-    publishable: true,
-  };
-
-  it("lists published and pending packages", () => {
-    expect(formatPartialReport("0.1.1", [editor], [components])).toEqual([
-      "发布未完成",
-      "  版本      0.1.1",
-      "  已发布    @rbs-ai/editor@0.1.1",
-      "  未发布    @rbs-ai/components@0.1.1",
-      "  续发      pnpm release --publish-only",
-    ]);
-  });
-
-  it("omits the resume hint without pending packages", () => {
-    expect(formatPartialReport("0.1.1", [editor], [])).toEqual([
-      "发布未完成",
-      "  版本      0.1.1",
-      "  已发布    @rbs-ai/editor@0.1.1",
-      "  未发布    无",
-    ]);
+    expect(buildTag("0.1.2")).toBe("v0.1.2");
   });
 });
