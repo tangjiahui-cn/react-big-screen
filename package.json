@@ -1,6 +1,6 @@
 {
   "name": "react-big-screen-monorepo",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "react-big-screen monorepo: editor SDK, deployable playground and server services",
   "license": "ISC",

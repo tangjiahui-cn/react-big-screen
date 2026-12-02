@@ -1,3 +1,10 @@
+## [0.1.2](https://github.com/tangjiahui-cn/react-big-screen/compare/v0.1.1...v0.1.2) (2026-12-02)
+
+
+### Features
+
+* **release:** 每次发布新版本并逐包输出发布结果 ([b3776d0](https://github.com/tangjiahui-cn/react-big-screen/commit/b3776d0c14c235163a2897e6544201e6486bcbf8))
+
 ## [0.1.1](https://github.com/tangjiahui-cn/react-big-screen/compare/v0.0.30...v0.1.1) (2026-12-02)
 
 
