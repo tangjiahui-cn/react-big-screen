@@ -1,0 +1,36 @@
+# @rbs-ai/playground
+
+挂载 `@rbs-ai/editor` SDK 的演示应用，也是仓库唯一的线上部署产物。
+
+## 功能
+
+- 挂载/销毁编辑器 SDK
+- 编辑与预览模式切换
+- 加载 `classic`、`multiple_components_interactive` 内置示例
+
+## 启动
+
+在仓库根目录：
+
+```sh
+pnpm dev:playground
+```
+
+该命令会先构建 `@rbs-ai/editor` 的 SDK，再启动 playground，默认地址 http://localhost:11001。
+
+只构建 playground：
+
+```sh
+pnpm build:playground
+```
+
+产物在 `apps/playground/dist`。
+
+## 约束
+
+playground 通过 `workspace:*` 消费 `@rbs-ai/editor` 的构建产物（`es/`、`types/`、`es/style.css`），不直接引用 `packages/editor/src`。因此单独运行 playground 前，必须先构建 editor SDK：
+
+```sh
+pnpm build:lib
+pnpm --filter @rbs-ai/playground dev
+```

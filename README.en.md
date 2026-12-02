@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/react-big-screen"><img src="https://img.shields.io/npm/v/react-big-screen?style=flat-square" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/@rbs-ai/editor"><img src="https://img.shields.io/npm/v/@rbs-ai/editor?style=flat-square" alt="npm version"></a>
   <a href="https://github.com/tangjiahui-cn/react-big-screen"><img src="https://img.shields.io/github/stars/tangjiahui-cn/react-big-screen?style=flat-square" alt="GitHub stars"></a>
   <a href="https://tangjiahui-cn.github.io/react-big-screen"><img src="https://img.shields.io/badge/demo-online-0891B2?style=flat-square" alt="Online demo"></a>
   <img src="https://img.shields.io/badge/React-18-3776AB?style=flat-square" alt="React 18">
@@ -22,11 +22,11 @@ react-big-screen is a visual big-screen editor built on React 18. By dragging an
 
 Edit mode:
 
-<img src="./imgs/edit.png" height="200" alt="react-big-screen editing canvas">
+<img src="https://raw.githubusercontent.com/tangjiahui-cn/assets/master/rbs-ai/readme-edit-20261201.png" height="200" alt="react-big-screen editing canvas">
 
 Preview mode:
 
-<img src="./imgs/preview.png" height="200" alt="react-big-screen preview page">
+<img src="https://raw.githubusercontent.com/tangjiahui-cn/assets/master/rbs-ai/readme-preview-20261201.png" height="200" alt="react-big-screen preview page">
 
 ## Core Features
 
@@ -70,7 +70,7 @@ See the architecture doc for details: [docs/architecture.md](docs/architecture.m
 ```text
 ┌───────────────────────────────────────────────┐
 │              Host React application           │
-│   import { RbsEngine } from "react-big-screen"│
+│   import { RbsEngine } from "@rbs-ai/editor" │
 └───────────────────────┬───────────────────────┘
                         │
               mount · importJSON · exportJSON
@@ -103,9 +103,9 @@ See the architecture doc for details: [docs/architecture.md](docs/architecture.m
 
 ```tsx
 import { useEffect, useRef } from "react";
-import { EXAMPLE, RbsEngine } from "react-big-screen";
+import { EXAMPLE, RbsEngine } from "@rbs-ai/editor";
 import "antd/dist/antd.min.css";
-import "react-big-screen/es/style.css";
+import "@rbs-ai/editor/es/style.css";
 
 export default function Screen() {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -130,22 +130,24 @@ The snippet above mounts the full editor and loads an example big-screen. For a 
 ## Quick Install
 
 ```shell
-pnpm add react-big-screen
+pnpm add @rbs-ai/editor
 ```
 
-Environment requirements: Node 20+, React 18. Import the required styles once in your app:
+> Package migration: the old package name was `react-big-screen`; it is now `@rbs-ai/editor`. The runtime API is unchanged, but imports and style paths must be updated.
+
+Environment requirements: Node 24+, React 18. Import the required styles once in your app:
 
 ```tsx
 import "antd/dist/antd.min.css";
-import "react-big-screen/es/style.css";
+import "@rbs-ai/editor/es/style.css";
 ```
 
 ## Quick Start
 
 The fastest way to try it is the online editor — no installation needed:
 
-- Online demo: [https://tangjiahui-cn.github.io/react-big-screen](https://tangjiahui-cn.github.io/react-big-screen)
-- Feature demo (multi-component interaction): [Open example](https://tangjiahui-cn.github.io/react-big-screen/#/create?example=multiple-components-interactive)
+- Online playground: [https://tangjiahui-cn.github.io/react-big-screen](https://tangjiahui-cn.github.io/react-big-screen)
+- Feature demo (multi-component interaction): switch to the `multiple-components-interactive` example in the playground top bar
 
 Run the full editor locally:
 
@@ -157,6 +159,18 @@ pnpm dev
 ```
 
 The dev server runs at http://localhost:11000 by default.
+
+Run the SDK playground locally:
+
+```shell
+pnpm dev:playground
+```
+
+It builds the `@rbs-ai/editor` SDK first, then starts the playground at http://localhost:11001.
+
+## Deployment
+
+Only `apps/playground` is deployed, to GitHub Pages, triggered by the `release` branch. The standalone editor app and remote servers are no longer deployed.
 
 ## Community & Support
 

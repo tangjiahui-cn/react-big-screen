@@ -15,6 +15,22 @@ const GLOBAL_ENGINE_KEY = "_$_rbs_current_engine_$_";
 const RenderEditor = React.lazy(() => import("./components/RenderEditor"));
 const RenderPreview = React.lazy(() => import("./components/RenderPreview"));
 
+const loadingFallback = (
+  <div
+    style={{
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      width: "100%",
+      height: "100%",
+      color: "#999",
+      fontSize: 14,
+    }}
+  >
+    加载中...
+  </div>
+);
+
 // RBS 默认hook事件类型
 export type RbsHookType = "startPreview";
 export type * from "../engine/types";
@@ -192,22 +208,26 @@ export class RbsEngine {
             // 渲染编辑模式
             this.app.render(
               <EngineContext.Provider value={{ engine: this.engine, rbsEngine: this }}>
-                <RenderEditor
-                  json={json}
-                  engine={this.engine}
-                  onJSONLoad={resolve}
-                  pageToolBar={this.options?.pageToolBar}
-                  pageFooter={this.options?.pageFooter}
-                  pageLogo={this.options?.pageLogo}
-                  toolBarOptions={this.options?.toolBarOptions}
-                />
+                <React.Suspense fallback={loadingFallback}>
+                  <RenderEditor
+                    json={json}
+                    engine={this.engine}
+                    onJSONLoad={resolve}
+                    pageToolBar={this.options?.pageToolBar}
+                    pageFooter={this.options?.pageFooter}
+                    pageLogo={this.options?.pageLogo}
+                    toolBarOptions={this.options?.toolBarOptions}
+                  />
+                </React.Suspense>
               </EngineContext.Provider>,
             );
           } else if (this.mode === "preview") {
             // 渲染预览模式
             this.app.render(
               <EngineContext.Provider value={{ engine: this.engine, rbsEngine: this }}>
-                <RenderPreview json={json} engine={this.engine} onJSONLoad={resolve} />
+                <React.Suspense fallback={loadingFallback}>
+                  <RenderPreview json={json} engine={this.engine} onJSONLoad={resolve} />
+                </React.Suspense>
               </EngineContext.Provider>,
             );
           }
