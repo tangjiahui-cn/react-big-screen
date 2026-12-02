@@ -168,9 +168,13 @@ pnpm dev:playground
 
 该命令会先构建 `@rbs-ai/editor` SDK，再启动 playground，默认运行在 http://localhost:11001。
 
-## 部署
+## 发布
 
-线上仅部署 `apps/playground` 到 GitHub Pages，由 `release` 分支触发；不再部署编辑器独立应用或远程服务器。
+合并到 `master`，确保工作区干净并登录 npm 后，在根目录执行：
+
+```sh
+pnpm release
+```
 
 ## 社区与支持
 
