@@ -21,8 +21,9 @@ import { useUpdateEffect } from "ahooks";
 import Mask, { MaskRefType } from "./components/Mask";
 import { useEngineContext } from "@/export/context";
 import {
+  getAnimationJitterOffset,
   getComponentAnimationClass,
-  normalizeComponentAnimationDuration,
+  getJitteredAnimationDuration,
 } from "@/pages/componentAnimation";
 
 interface RenderComponentProps {
@@ -70,11 +71,16 @@ export default function RenderComponentNode(props: RenderComponentProps) {
 
 function ScopeRenderComponentNode(props: ScopeRenderComponentNodeProps) {
   const { component, componentNode } = props;
+  const { engine } = useEngineContext();
   const componentNodeRef = useListenRef<ComponentNodeType>(componentNode);
   const containerDomRef = useRef<HTMLDivElement>(null);
+  const [animationJitterOffset] = useState(() => {
+    const page = engine.page.get(engine.config.getCurrentPage());
+    return getAnimationJitterOffset(page?.options?.animation);
+  });
   const animationClass = getComponentAnimationClass(componentNode.animation?.initial);
   const animationDuration = animationClass
-    ? `${normalizeComponentAnimationDuration(componentNode.animation?.duration)}ms`
+    ? `${getJitteredAnimationDuration(componentNode.animation?.duration, animationJitterOffset)}ms`
     : undefined;
 
   // 注册接口请求相关

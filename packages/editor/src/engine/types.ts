@@ -178,6 +178,16 @@ export interface JsonType {
   pages?: JsonTypePage[]; // 所有页
 }
 
+/** 页面动画配置 */
+export interface PageAnimationOptions {
+  /** 是否启用抖动 */
+  jitterEnabled?: boolean;
+  /** 抖动最小偏移（ms） */
+  jitterMin?: number;
+  /** 抖动最大偏移（ms） */
+  jitterMax?: number;
+}
+
 // 页面
 export interface JsonTypePage {
   id: string; // 页面id
@@ -190,6 +200,8 @@ export interface JsonTypePage {
     whiteBoardColor?: string; // 白板背景
     bordered?: boolean; // 是否显示边框
     borderColor?: string; // 边框颜色
+    /** 页面动画配置 */
+    animation?: PageAnimationOptions;
   };
 }
 

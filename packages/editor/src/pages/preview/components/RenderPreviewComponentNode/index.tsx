@@ -19,8 +19,9 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useEngineContext } from "@/export/context";
 import { useListenRef } from "@/hooks";
 import {
+  getAnimationJitterOffset,
   getComponentAnimationClass,
-  normalizeComponentAnimationDuration,
+  getJitteredAnimationDuration,
 } from "@/pages/componentAnimation";
 
 interface RenderPreviewComponentNodeProps {
@@ -59,11 +60,16 @@ export default function RenderPreviewComponentNode(props: RenderPreviewComponent
 
 function ScopeRenderPreviewComponentNode(props: ScopeRenderPreviewComponentNodeProps) {
   const { component, componentNode } = props;
+  const { engine } = useEngineContext();
   const componentNodeRef = useListenRef<ComponentNodeType>(componentNode);
   const containerDomRef = useRef<HTMLDivElement>(null);
+  const [animationJitterOffset] = useState(() => {
+    const page = engine.page.get(engine.config.getCurrentPage());
+    return getAnimationJitterOffset(page?.options?.animation);
+  });
   const animationClass = getComponentAnimationClass(componentNode.animation?.initial);
   const animationDuration = animationClass
-    ? `${normalizeComponentAnimationDuration(componentNode.animation?.duration)}ms`
+    ? `${getJitteredAnimationDuration(componentNode.animation?.duration, animationJitterOffset)}ms`
     : undefined;
 
   // 注册请求
