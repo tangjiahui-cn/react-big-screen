@@ -3,11 +3,11 @@
 <p align="center">一个用于搭建 React 数据大屏的拖拽式可视化编辑器 —— 既可独立使用，也可作为 ESM SDK 嵌入你的应用。</p>
 
 <p align="center">
-  简体中文 | <a href="./README.en.md">English</a>
+  中文 | <a href="./README.en.md">English</a>
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/react-big-screen"><img src="https://img.shields.io/npm/v/react-big-screen?style=flat-square" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/@rbs-ai/editor"><img src="https://img.shields.io/npm/v/@rbs-ai/editor?style=flat-square" alt="npm version"></a>
   <a href="https://github.com/tangjiahui-cn/react-big-screen"><img src="https://img.shields.io/github/stars/tangjiahui-cn/react-big-screen?style=flat-square" alt="GitHub stars"></a>
   <a href="https://tangjiahui-cn.github.io/react-big-screen"><img src="https://img.shields.io/badge/demo-online-0891B2?style=flat-square" alt="在线 demo"></a>
   <img src="https://img.shields.io/badge/React-18-3776AB?style=flat-square" alt="React 18">
@@ -22,11 +22,15 @@ react-big-screen 是一个基于 React 18 的可视化大屏编辑器，通过�
 
 编辑模式：
 
-<img src="./imgs/edit.png" style="max-width: 100%;max-height: 500px;" alt="react-big-screen 编辑画布">
+<img src="https://raw.githubusercontent.com/tangjiahui-cn/assets/master/rbs-ai/readme-edit-20261201.png" style="max-width: 100%;max-height: 500px;" alt="react-big-screen 编辑画布">
 
 预览模式：
 
-<img src="./imgs/preview.png" style="max-width: 100%;max-height: 500px;" alt="react-big-screen 预览页">
+<img src="https://raw.githubusercontent.com/tangjiahui-cn/assets/master/rbs-ai/readme-preview-20261201.png" style="max-width: 100%;max-height: 500px;" alt="react-big-screen 预览页">
+
+调试模式：
+
+<img src="https://raw.githubusercontent.com/tangjiahui-cn/assets/master/rbs-ai/readme-debug-20261203-2.png" style="max-width: 100%;max-height: 500px;" alt="react-big-screen 调试模式">
 
 ## 核心功能
 
@@ -70,7 +74,7 @@ react-big-screen 是一个基于 React 18 的可视化大屏编辑器，通过�
 ```text
 ┌───────────────────────────────────────────────┐
 │              Host React application           │
-│   import { RbsEngine } from "react-big-screen"│
+│   import { RbsEngine } from "@rbs-ai/editor" │
 └───────────────────────┬───────────────────────┘
                         │
               mount · importJSON · exportJSON
@@ -103,9 +107,9 @@ react-big-screen 是一个基于 React 18 的可视化大屏编辑器，通过�
 
 ```tsx
 import { useEffect, useRef } from "react";
-import { EXAMPLE, RbsEngine } from "react-big-screen";
+import { EXAMPLE, RbsEngine } from "@rbs-ai/editor";
 import "antd/dist/antd.min.css";
-import "react-big-screen/es/style.css";
+import "@rbs-ai/editor/es/style.css";
 
 export default function Screen() {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -130,22 +134,25 @@ export default function Screen() {
 ## 快速安装
 
 ```shell
-pnpm add react-big-screen
+pnpm add @rbs-ai/editor
 ```
+
+> 包名迁移：旧版包名为 `react-big-screen`，现改为 `@rbs-ai/editor`，运行时 API 不变；请同步更新 import 与样式路径。
 
 运行环境：Node@24、React@18。在应用中一次性引入所需样式：
 
 ```tsx
 import "antd/dist/antd.min.css";
-import "react-big-screen/es/style.css";
+import "@rbs-ai/editor/es/style.css";
 ```
 
 ## 快速开始
 
 最快体验方式是在线编辑，无需安装：
 
-- 在线体验：[https://tangjiahui-cn.github.io/react-big-screen](https://tangjiahui-cn.github.io/react-big-screen)
-- 功能 demo（多组件联动）：[打开示例](https://tangjiahui-cn.github.io/react-big-screen/#/create?example=multiple-components-interactive)
+- 在线 playground：[https://tangjiahui-cn.github.io/react-big-screen](https://tangjiahui-cn.github.io/react-big-screen)
+- 在线调试 SDK：[https://tangjiahui-cn.github.io/react-big-screen?debug=1](https://tangjiahui-cn.github.io/react-big-screen?debug=1)
+- 功能 demo（多组件联动）：在 playground 顶部切换 `multiple-components-interactive` 示例
 
 本地运行完整编辑器：
 
@@ -157,6 +164,22 @@ pnpm dev
 ```
 
 开发服务器默认运行在 http://localhost:11000。
+
+本地运行 SDK playground：
+
+```shell
+pnpm dev:playground
+```
+
+该命令会先构建 `@rbs-ai/editor` SDK，再启动 playground，默认运行在 http://localhost:11001。
+
+## 发布
+
+合并到 `master`，确保工作区干净并登录 npm 后，在根目录执行：
+
+```sh
+pnpm release
+```
 
 ## 社区与支持
 

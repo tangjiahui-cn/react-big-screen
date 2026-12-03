@@ -38,8 +38,8 @@ jobs:
       - name: Install Dependencies.
         run: pnpm install
 
-      - name: Build Dist.
-        run: pnpm build:github-page
+      - name: Build Playground.
+        run: pnpm build:playground
 
       - name: Setup GitHub Pages
         if: github.event_name != 'pull_request'
@@ -49,33 +49,9 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4
         with:
-          path: dist
+          path: apps/playground/dist
 
       - name: Deploy GitHub Pages
         if: github.event_name != 'pull_request'
         id: pages
         uses: actions/deploy-pages@v4
-
-      - name: Deploy To My Remote Server [Aliyun]
-        if: github.event_name != 'pull_request'
-        uses: easingthemes/ssh-deploy@v6.0.3
-        with:
-          SSH_PRIVATE_KEY: ${{ secrets.REMOTE_SSH_KEY_ALIYUN }}
-          REMOTE_HOST: ${{ secrets.REMOTE_HOST_ALIYUN }}
-          REMOTE_USER: "root"
-          TARGET: "/var/www/big-screen"
-          ARGS: "-avzr --delete"
-          SOURCE: "./dist/"
-          EXCLUDE: "/node_modules/"
-
-      - name: Deploy To My Remote Server [Japanese]
-        if: github.event_name != 'pull_request'
-        uses: easingthemes/ssh-deploy@v6.0.3
-        with:
-          SSH_PRIVATE_KEY: ${{ secrets.REMOTE_SSH_KEY_JP }}
-          REMOTE_HOST: ${{ secrets.REMOTE_HOST_JP }}
-          REMOTE_USER: "root"
-          TARGET: "/var/www/big-screen"
-          ARGS: "-avzr --delete"
-          SOURCE: "./dist/"
-          EXCLUDE: "/node_modules/"

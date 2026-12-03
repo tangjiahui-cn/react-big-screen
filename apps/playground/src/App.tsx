@@ -1,0 +1,201 @@
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { Button, Select, Space } from "antd";
+import { EXAMPLE, RbsEngine } from "@rbs-ai/editor";
+import type { JsonType } from "@rbs-ai/editor";
+
+type Mode = "edit" | "preview";
+type ExampleKey = keyof typeof EXAMPLE;
+
+const EXAMPLES: { value: ExampleKey; label: string }[] = [
+  { value: "classic", label: "经典大屏" },
+  { value: "multiple_components_interactive", label: "多组件联动" },
+];
+
+const SAVED_JSON_KEY = "json";
+const EXAMPLE_STORAGE_KEY = "rbs.playground.example";
+
+/** 读取编辑器保存的大屏 JSON */
+function readSavedJSON(): JsonType | undefined {
+  try {
+    const text = window.localStorage.getItem(SAVED_JSON_KEY);
+    if (!text) return undefined;
+    const json = JSON.parse(text);
+    return json && typeof json === "object" ? (json as JsonType) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** 读取上次选择的示例 */
+function readSavedExample(): ExampleKey | undefined {
+  try {
+    const value = window.localStorage.getItem(EXAMPLE_STORAGE_KEY);
+    return EXAMPLES.some((item) => item.value === value) ? (value as ExampleKey) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** 保存选择的示例 */
+function writeSavedExample(key: ExampleKey): void {
+  try {
+    window.localStorage.setItem(EXAMPLE_STORAGE_KEY, key);
+  } catch {
+    // 本地存储不可用时忽略
+  }
+}
+
+/** 清除已保存的大屏 JSON */
+function clearSavedJSON(): void {
+  try {
+    window.localStorage.removeItem(SAVED_JSON_KEY);
+  } catch {
+    // 本地存储不可用时忽略
+  }
+}
+
+const DEBUG_FLAG = "debug";
+
+/** 地址栏是否带 debug=1 */
+function hasDebugFlag(): boolean {
+  try {
+    return new URLSearchParams(window.location.search).get(DEBUG_FLAG) === "1";
+  } catch {
+    return false;
+  }
+}
+
+const ApiDebugPanel =
+  import.meta.env.DEV || hasDebugFlag() ? lazy(() => import("./components/ApiDebugPanel")) : null;
+
+/**
+ * RBS SDK 演示应用
+ */
+export default function App() {
+  const [mode, setMode] = useState<Mode>("edit");
+  const [exampleKey, setExampleKey] = useState<ExampleKey>(() => readSavedExample() ?? "classic");
+  const [mounted, setMounted] = useState(false);
+  const [initialJSON] = useState<JsonType>(() => readSavedJSON() ?? EXAMPLE[exampleKey]);
+  const jsonRef = useRef<JsonType>(initialJSON);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const engineRef = useRef<RbsEngine | null>(null);
+  const destroyPromiseRef = useRef<Promise<void>>(Promise.resolve());
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const hostElement: HTMLDivElement = host;
+
+    let cancelled = false;
+    let engine: RbsEngine | null = null;
+
+    async function start() {
+      // 旧引擎的组件注册表是全局的，必须销毁完成后再创建新引擎
+      await destroyPromiseRef.current;
+      if (cancelled) return;
+
+      engine = new RbsEngine();
+      engineRef.current = engine;
+
+      if (mode === "preview") {
+        engine.enablePreview();
+      }
+
+      engine.on("startPreview", () => {
+        engine?.exportJSON().then(async (json) => {
+          jsonRef.current = json;
+          await stopEngine();
+          setMode("preview");
+        });
+      });
+
+      await engine.mount(hostElement);
+      if (cancelled) return;
+      await engine.importJSON(jsonRef.current);
+      if (cancelled) return;
+      setMounted(true);
+    }
+
+    start().catch((error) => console.error("[playground] mount failed:", error));
+
+    return () => {
+      cancelled = true;
+      if (!engine || engineRef.current !== engine) return;
+      engineRef.current = null;
+      destroyPromiseRef.current = engine.destroy();
+    };
+  }, [mode, exampleKey]);
+
+  async function stopEngine() {
+    const engine = engineRef.current;
+    if (!engine) return;
+    engineRef.current = null;
+    setMounted(false);
+    const destroyPromise = engine.destroy();
+    destroyPromiseRef.current = destroyPromise;
+    await destroyPromise;
+  }
+
+  async function switchMode(next: Mode) {
+    if (next === mode) return;
+    if (next === "preview" && engineRef.current) {
+      try {
+        jsonRef.current = await engineRef.current.exportJSON();
+        console.log("zz -> ", jsonRef.current);
+      } catch (error) {
+        console.error("[playground] export json failed:", error);
+      }
+    }
+    await stopEngine();
+    setMode(next);
+  }
+
+  async function switchExample(key: ExampleKey) {
+    await stopEngine();
+    writeSavedExample(key);
+    clearSavedJSON();
+    jsonRef.current = EXAMPLE[key];
+    setExampleKey(key);
+  }
+
+  return (
+    <div className='playground'>
+      {import.meta.env.DEV && (
+        <header className='playground__bar'>
+          <div className='playground__brand'>RBS SDK Playground</div>
+          <Space size={8}>
+            <Select
+              size='small'
+              style={{ width: 180 }}
+              value={exampleKey}
+              options={EXAMPLES}
+              onChange={(value) => switchExample(value as ExampleKey)}
+            />
+            <Button
+              size='small'
+              type={mode === "edit" ? "primary" : "default"}
+              onClick={() => switchMode("edit")}
+            >
+              编辑
+            </Button>
+            <Button
+              size='small'
+              type={mode === "preview" ? "primary" : "default"}
+              onClick={() => switchMode("preview")}
+            >
+              预览
+            </Button>
+          </Space>
+        </header>
+      )}
+      <div className='playground__body'>
+        <div className='playground__host' key={`${mode}-${exampleKey}`} ref={hostRef} />
+        {ApiDebugPanel ? (
+          <Suspense fallback={<div className='playground__debugFallback'>加载调试面板…</div>}>
+            <ApiDebugPanel getApi={() => engineRef.current?.api} mode={mode} ready={mounted} />
+          </Suspense>
+        ) : null}
+      </div>
+    </div>
+  );
+}

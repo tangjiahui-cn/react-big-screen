@@ -55,7 +55,7 @@ type取值：
 补充说明：
 
 - `scope` 大小写不限，也无取值枚举，`docs(CHANGELOG.md): update changelog` 合法。
-- 「`subject` 必须为中文」只约束 agent 生成的提交。仓库的 `pnpm publish-npm` 会提交 `docs(.): publish version <版本号>`、`docs(CHANGELOG.md): update changelog` 这类英文提交，属该流程的固定输出，不需要"修正"。
+- 「`subject` 必须为中文」只约束 agent 生成的提交。仓库的 `pnpm release` 会提交 `docs(.): publish version <版本号>` 这类英文提交，属该流程的固定输出，不需要"修正"。
 
 ### 示例
 

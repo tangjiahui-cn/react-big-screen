@@ -1,0 +1,294 @@
+.playground__debugFallback {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 420px;
+  color: #999;
+  font-size: 12px;
+}
+
+.apiDebug__shell {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  height: 100%;
+}
+
+.apiDebug__resizer {
+  flex: 0 0 6px;
+  cursor: col-resize;
+  touch-action: none;
+  background: #fafafa;
+  border-left: 1px solid #e8e8e8;
+}
+
+.apiDebug__resizer:hover,
+.apiDebug__resizer--active {
+  background: #e6f4ff;
+}
+
+.apiDebug {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: #fafafa;
+  transition: width 0.2s ease;
+}
+
+.apiDebug--closed {
+  width: 0;
+  overflow: visible;
+}
+
+.apiDebug__rail {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 34px;
+  padding: 10px 0;
+  color: #fff;
+  cursor: pointer;
+  background: linear-gradient(180deg, #1677ff 0%, #0958d9 55%, #003eb3 100%);
+  border: none;
+  border-radius: 12px 0 0 12px;
+  box-shadow: -6px 6px 18px rgba(0, 0, 0, 0.35);
+  transform: translate(-100%, -50%);
+  transition: width 0.2s ease, box-shadow 0.2s ease;
+}
+
+.apiDebug__rail:hover {
+  width: 40px;
+  box-shadow: -6px 6px 22px rgba(22, 119, 255, 0.45);
+}
+
+.apiDebug__rail:focus-visible {
+  outline: 2px solid #91caff;
+  outline-offset: 2px;
+}
+
+.apiDebug__railText {
+  font-size: 12px;
+  letter-spacing: 2px;
+  writing-mode: vertical-rl;
+}
+
+.apiDebug__head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 12px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.apiDebug__title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.apiDebug__status {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  color: #8c8c8c;
+  font-size: 12px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.apiDebug__kind {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.apiDebug__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 12px;
+  overflow: hidden;
+}
+
+.apiDebug__pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.apiDebug__content > [hidden] {
+  display: none;
+}
+
+.apiDebug__tab {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 8px 0;
+  overflow: auto;
+}
+
+.apiDebug__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.apiDebug__label {
+  color: #8c8c8c;
+  font-size: 12px;
+}
+
+.apiDebug__editor {
+  font-family: Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
+.apiDebug__table {
+  width: 100%;
+  font-size: 12px;
+  border-collapse: collapse;
+}
+
+.apiDebug__table th,
+.apiDebug__table td {
+  padding: 3px 6px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.apiDebug__json {
+  max-height: 220px;
+  margin: 0;
+  padding: 8px;
+  overflow: auto;
+  font-family: Menlo, Consolas, monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  background: #f5f5f5;
+  border-radius: 4px;
+}
+
+.apiDebug__json--fill {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+}
+
+.apiDebug__error {
+  color: #cf1322;
+  font-size: 12px;
+}
+
+.apiDebug__hint {
+  color: #8c8c8c;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.apiDebug__ok {
+  color: #389e0d;
+}
+
+.apiDebug__err {
+  color: #cf1322;
+}
+
+.apiDebug__empty {
+  padding: 8px 0;
+  color: #bfbfbf;
+  font-size: 12px;
+}
+
+.apiDebug__logList .apiDebug__empty {
+  padding: 8px 12px;
+}
+
+.apiDebug__logArea {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.apiDebug__logResizer {
+  flex: 0 0 6px;
+  cursor: row-resize;
+  touch-action: none;
+  background: #fafafa;
+  border-top: 1px solid #e8e8e8;
+}
+
+.apiDebug__logResizer:hover,
+.apiDebug__logResizer--active {
+  background: #e6f4ff;
+}
+
+.apiDebug__log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.apiDebug__logList {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.apiDebug__logHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  color: #8c8c8c;
+  font-size: 12px;
+}
+
+.apiDebug__logItem {
+  border-top: 1px solid #f5f5f5;
+}
+
+.apiDebug__logRow {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 12px;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+}
+
+.apiDebug__logRow:hover {
+  background: #f0f0f0;
+}
+
+.apiDebug__logDetail {
+  padding: 6px 12px 10px;
+}
+
+.apiDebug__logDetail .apiDebug__json {
+  max-height: 160px;
+  margin-bottom: 6px;
+}

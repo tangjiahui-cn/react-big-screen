@@ -1,4 +1,5 @@
 node_modules
+.pnpm-store
 dist
 .idea
 .vscode
@@ -9,12 +10,18 @@ docs-dist
 .env
 
 # build product
-/umd
-/es
-/cjs
-/types
+.turbo
+packages/editor/umd
+packages/editor/es
+packages/editor/cjs
+packages/editor/types
 
-tsconfig.tsbuildinfo
+*.tsbuildinfo
 
 # claude
 .claude/tmp
+.pipeline/
+
+# openspec
+.agents/skills/openspec-*/
+.agents/skills/.openspec-target
