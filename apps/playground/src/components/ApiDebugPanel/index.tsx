@@ -4,7 +4,7 @@
  * @author tangjiahui
  * @date 2026/12/3
  */
-import { Button, Tabs } from "antd";
+import { Select } from "antd";
 import { useCallback, useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { ComponentNodeType, RegisteredComponent, RbsScreenApi } from "@rbs-ai/editor";
 import QueryTab from "./QueryTab";
@@ -15,13 +15,42 @@ import CallLog from "./CallLog";
 import "./index.css";
 import { useApiCall, type ApiCallRecord } from "./useApiCall";
 
-const DEFAULT_WIDTH = 420;
+const DEFAULT_WIDTH = 320;
 const MIN_WIDTH = 320;
 const MAX_WIDTH = 720;
+const EXPANDED_STORAGE_KEY = "rbs.playground.apiDebug.expanded";
+
+type DebugKind = "query" | "add" | "update" | "remove";
+
+const KIND_OPTIONS = [
+  { value: "query", label: "查询" },
+  { value: "add", label: "新增" },
+  { value: "update", label: "更新" },
+  { value: "remove", label: "删除" },
+];
 
 /** 限制面板宽度 */
 function clampWidth(width: number): number {
   return Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, width));
+}
+
+/** 读取面板展开状态 */
+function readExpanded(): boolean {
+  try {
+    const value = window.localStorage.getItem(EXPANDED_STORAGE_KEY);
+    return value === null ? true : value === "1";
+  } catch {
+    return true;
+  }
+}
+
+/** 保存面板展开状态 */
+function writeExpanded(expanded: boolean): void {
+  try {
+    window.localStorage.setItem(EXPANDED_STORAGE_KEY, expanded ? "1" : "0");
+  } catch {
+    // 本地存储不可用时忽略
+  }
 }
 
 export interface ApiDebugPanelProps {
@@ -32,7 +61,8 @@ export interface ApiDebugPanelProps {
 
 export default function ApiDebugPanel(props: ApiDebugPanelProps) {
   const { getApi, mode, ready } = props;
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(readExpanded);
+  const [kind, setKind] = useState<DebugKind>("query");
   const [width, setWidth] = useState(DEFAULT_WIDTH);
   const [resizing, setResizing] = useState(false);
   const [templates, setTemplates] = useState<RegisteredComponent[]>([]);
@@ -65,6 +95,10 @@ export default function ApiDebugPanel(props: ApiDebugPanelProps) {
     if (!expanded) return;
     void refresh();
   }, [expanded, mode, ready, refresh]);
+
+  useEffect(() => {
+    writeExpanded(expanded);
+  }, [expanded]);
 
   async function handleReplay(record: ApiCallRecord) {
     const currentApi = getApi();
@@ -113,56 +147,66 @@ export default function ApiDebugPanel(props: ApiDebugPanelProps) {
           onDoubleClick={() => setWidth(DEFAULT_WIDTH)}
         />
       ) : null}
+      <button
+        className={`apiDebug__rail ${expanded ? "apiDebug__rail--open" : "apiDebug__rail--closed"}`}
+        style={{ right: expanded ? width + 6 : 0 }}
+        aria-label={expanded ? "收起调试面板" : "展开调试面板"}
+        title={expanded ? "收起调试面板" : "展开调试面板"}
+        onClick={() => setExpanded(!expanded)}
+      >
+        <svg
+          width='16'
+          height='16'
+          viewBox='0 0 24 24'
+          fill='none'
+          stroke='currentColor'
+          strokeWidth='2.2'
+          strokeLinecap='round'
+          strokeLinejoin='round'
+        >
+          <path d={expanded ? "M9 6l6 6-6 6" : "M15 6l-6 6 6 6"} />
+        </svg>
+        <span className='apiDebug__railText'>{expanded ? "收起调试" : "展开调试"}</span>
+      </button>
       <aside
         className={`apiDebug ${expanded ? "apiDebug--open" : "apiDebug--closed"}`}
         style={expanded ? { width, transition: resizing ? "none" : undefined } : undefined}
       >
-        {!expanded ? (
-          <button className='apiDebug__rail' onClick={() => setExpanded(true)}>
-            API 调试
-          </button>
-        ) : (
+        {expanded ? (
           <>
             <div className='apiDebug__head'>
               <span className='apiDebug__title'>SDK API 调试</span>
-              <Button size='small' onClick={() => setExpanded(false)}>
-                收起
-              </Button>
             </div>
             <div className='apiDebug__status'>
               mode: {mode} | ready: {ready ? "true" : "false"} | api: v{api?.version ?? "-"}
             </div>
-            <Tabs
-              className='apiDebug__tabs'
-              size='small'
-              items={[
-                {
-                  key: "query",
-                  label: "查",
-                  children: <QueryTab api={api} nodes={nodes} templates={templates} call={call} />,
-                },
-                {
-                  key: "add",
-                  label: "增",
-                  children: (
-                    <AddTab api={api} templates={templates} call={call} refresh={refresh} />
-                  ),
-                },
-                {
-                  key: "update",
-                  label: "改",
-                  children: <UpdateTab api={api} nodes={nodes} call={call} refresh={refresh} />,
-                },
-                {
-                  key: "remove",
-                  label: "删",
-                  children: <RemoveTab api={api} nodes={nodes} call={call} refresh={refresh} />,
-                },
-              ]}
-            />
+            <div className='apiDebug__kind'>
+              <span className='apiDebug__label'>调试类型</span>
+              <Select
+                size='small'
+                style={{ flex: 1 }}
+                value={kind}
+                options={KIND_OPTIONS}
+                onChange={(value) => setKind(value as DebugKind)}
+              />
+            </div>
+            <div className='apiDebug__content'>
+              <div hidden={kind !== "query"}>
+                <QueryTab api={api} nodes={nodes} templates={templates} call={call} />
+              </div>
+              <div hidden={kind !== "add"}>
+                <AddTab api={api} templates={templates} call={call} refresh={refresh} />
+              </div>
+              <div hidden={kind !== "update"}>
+                <UpdateTab api={api} nodes={nodes} call={call} refresh={refresh} />
+              </div>
+              <div hidden={kind !== "remove"}>
+                <RemoveTab api={api} nodes={nodes} call={call} refresh={refresh} />
+              </div>
+            </div>
             <CallLog records={records} onClear={clear} onReplay={handleReplay} />
           </>
-        )}
+        ) : null}
       </aside>
     </>
   );
