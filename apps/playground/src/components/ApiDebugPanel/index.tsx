@@ -11,6 +11,7 @@ import QueryTab from "./QueryTab";
 import AddTab from "./AddTab";
 import UpdateTab from "./UpdateTab";
 import RemoveTab from "./RemoveTab";
+import AiMockTab from "./AiMockTab";
 import CallLog from "./CallLog";
 import "./index.css";
 import { useApiCall, type ApiCallRecord } from "./useApiCall";
@@ -20,13 +21,14 @@ const MIN_WIDTH = 320;
 const MAX_WIDTH = 720;
 const EXPANDED_STORAGE_KEY = "rbs.playground.apiDebug.expanded";
 
-type DebugKind = "query" | "add" | "update" | "remove";
+type DebugKind = "query" | "add" | "update" | "remove" | "ai_mock";
 
 const KIND_OPTIONS = [
   { value: "query", label: "查询" },
   { value: "add", label: "新增" },
   { value: "update", label: "更新" },
   { value: "remove", label: "删除" },
+  { value: "ai_mock", label: "AI_MOCK" },
 ];
 
 /** 限制面板宽度 */
@@ -202,6 +204,15 @@ export default function ApiDebugPanel(props: ApiDebugPanelProps) {
               </div>
               <div hidden={kind !== "remove"}>
                 <RemoveTab api={api} nodes={nodes} call={call} refresh={refresh} />
+              </div>
+              <div hidden={kind !== "ai_mock"}>
+                <AiMockTab
+                  getApi={getApi}
+                  mode={mode}
+                  ready={ready}
+                  call={call}
+                  refresh={refresh}
+                />
               </div>
             </div>
             <CallLog records={records} onClear={clear} onReplay={handleReplay} />
