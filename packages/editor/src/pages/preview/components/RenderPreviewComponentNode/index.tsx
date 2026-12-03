@@ -18,6 +18,10 @@ import {
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useEngineContext } from "@/export/context";
 import { useListenRef } from "@/hooks";
+import {
+  getComponentAnimationClass,
+  normalizeComponentAnimationDuration,
+} from "@/pages/componentAnimation";
 
 interface RenderPreviewComponentNodeProps {
   componentNode: ComponentNodeType;
@@ -57,6 +61,10 @@ function ScopeRenderPreviewComponentNode(props: ScopeRenderPreviewComponentNodeP
   const { component, componentNode } = props;
   const componentNodeRef = useListenRef<ComponentNodeType>(componentNode);
   const containerDomRef = useRef<HTMLDivElement>(null);
+  const animationClass = getComponentAnimationClass(componentNode.animation?.initial);
+  const animationDuration = animationClass
+    ? `${normalizeComponentAnimationDuration(componentNode.animation?.duration)}ms`
+    : undefined;
 
   // 注册请求
   const { dataSource, requestInstance } = useComponentNodeRequest(componentNode);
@@ -88,6 +96,8 @@ function ScopeRenderPreviewComponentNode(props: ScopeRenderPreviewComponentNodeP
     getComponent(): ComponentType {
       return component;
     },
+    // 预览态不提供动画重放
+    playAnimation() {},
     // 重新载入request配置
     reloadRequest() {
       requestInstance.reload();
@@ -101,6 +111,7 @@ function ScopeRenderPreviewComponentNode(props: ScopeRenderPreviewComponentNodeP
   return (
     <div
       ref={containerDomRef}
+      className={animationClass}
       style={{
         position: "absolute",
         left: componentNode.x,
@@ -108,6 +119,7 @@ function ScopeRenderPreviewComponentNode(props: ScopeRenderPreviewComponentNodeP
         width: componentNode.width,
         height: componentNode.height,
         zIndex: componentNode.level,
+        animationDuration,
       }}
     >
       <Suspense>

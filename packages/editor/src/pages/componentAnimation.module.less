@@ -1,0 +1,63 @@
+.flyUp {
+  animation: flyUp 300ms ease-out;
+}
+
+.flyDown {
+  animation: flyDown 300ms ease-out;
+}
+
+.flyLeft {
+  animation: flyLeft 300ms ease-out;
+}
+
+.flyRight {
+  animation: flyRight 300ms ease-out;
+}
+
+@keyframes flyUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes flyDown {
+  from {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes flyLeft {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes flyRight {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}

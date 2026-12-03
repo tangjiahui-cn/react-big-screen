@@ -7,6 +7,7 @@
 import { Empty, Tabs } from "antd";
 import Attributes from "./components/Attributes";
 import DataSource from "./components/DataSource";
+import Animation from "./components/Animation";
 import Interactive from "./components/Interactive";
 import Json from "./components/Json";
 import { ComponentNodeType, InstanceType } from "@/engine";
@@ -65,11 +66,16 @@ export default function SingleInstanceAttributes(props: Props) {
             },
             {
               key: "3",
+              label: t("attributes.animation.title"),
+              children: <Animation />,
+            },
+            {
+              key: "4",
               label: t("attributes.interactive.title"),
               children: <Interactive />,
             },
             {
-              key: "4",
+              key: "5",
               label: "json",
               children: <Json />,
             },
