@@ -38,6 +38,34 @@ export default function Screen() {
 
 调用 `enablePreview()` 可在导入 JSON 前切换到只读预览模式。
 
+## 大屏状态 API
+
+在 `mount` 与 `importJSON` 之后，通过 `engine.api` 读写当前大屏状态。未挂载或已销毁时调用会被拒绝，预览模式下只允许读。
+
+```ts
+await engine.mount(hostRef.current!);
+await engine.importJSON(EXAMPLE.classic);
+
+const screen = await engine.api.getScreen();
+const added = await engine.api.addComponent({ cId: "title", x: 40, y: 32 });
+await engine.api.updateComponents({ id: added.results[0].id!, changes: { x: 80 } });
+await engine.api.removeComponents(added.results[0].id!);
+```
+
+| 方法 | 说明 |
+| --- | --- |
+| `getComponents()` | 已注册的组件模板 |
+| `getComponentNodes()` | 当前页组件节点 |
+| `getComponent(id)` | 单个组件节点 |
+| `getScreen()` | 整屏 JSON |
+| `addComponent(input \| input[])` | 新增组件 |
+| `updateComponents(input \| input[])` | 更新组件 |
+| `removeComponents(id \| id[])` | 删除组件 |
+
+写操作返回 `WriteResult`：整体 `ok` 加逐条结果。批量中任一条不合法则整批不写入，不合法条目返回具体错误码，其余返回 `batch_aborted`。未挂载、预览态写等前置条件失败时方法 reject。
+
+一次写调用追加一条历史记录；读接口返回浅拷贝，修改返回对象不会影响引擎状态。
+
 ## 链接
 
 - 仓库与完整文档：https://github.com/tangjiahui-cn/react-big-screen

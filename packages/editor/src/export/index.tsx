@@ -10,6 +10,7 @@ import { createRoot, Root } from "react-dom/client";
 import React from "react";
 import { EngineContext } from "@/export/context";
 import { RbsEditorProps } from "@/export/components/RenderEditor";
+import { RbsScreenApi } from "@/export/api";
 
 const GLOBAL_ENGINE_KEY = "_$_rbs_current_engine_$_";
 const RenderEditor = React.lazy(() => import("./components/RenderEditor"));
@@ -35,6 +36,8 @@ const loadingFallback = (
 export type RbsHookType = "startPreview";
 export type * from "../engine/types";
 export * from "./resources";
+export * from "./api/types";
+export { RbsScreenApi } from "@/export/api";
 export { startDriver } from "@/utils";
 export { defaultPackage } from "@/engine";
 
@@ -57,12 +60,16 @@ export class RbsEngine {
   private el: HTMLElement | null = null;
   /** 实际渲染引擎 */
   public engine: Engine;
+  /** 大屏状态 API */
+  public readonly api: RbsScreenApi;
   /** 操作模式（编辑/预览） */
   public mode: "edit" | "preview" = "edit";
   /** 事件钩子 */
   private hooks: Map<RbsHookType, ((payload?: any) => void)[]> | null = null;
   /** 保存当前操作的json */
   private lastJson: JsonType | undefined = undefined;
+  /** 是否已完成一次 json 加载 */
+  private loaded: boolean = false;
   /** options */
   public options: RbsEngineOptions;
 
@@ -91,6 +98,14 @@ export class RbsEngine {
 
     // 初始化
     this.engine = new Engine(rest);
+    this.engine.onJsonChange(() => {
+      this.loaded = true;
+    });
+    this.api = new RbsScreenApi({
+      engine: this.engine,
+      getMode: () => this.mode,
+      isReady: () => !!this.el && this.loaded,
+    });
     if (dom) {
       this.mount(dom);
     }
@@ -112,6 +127,7 @@ export class RbsEngine {
       return;
     }
     this.el = el;
+    this.loaded = false;
     return this.importJSON(this.lastJson);
   }
 

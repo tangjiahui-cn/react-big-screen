@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Button, Select, Space } from "antd";
 import { EXAMPLE, RbsEngine } from "@rbs-ai/editor";
 import type { JsonType } from "@rbs-ai/editor";
@@ -11,12 +11,15 @@ const EXAMPLES: { value: ExampleKey; label: string }[] = [
   { value: "multiple_components_interactive", label: "多组件联动" },
 ];
 
+const ApiDebugPanel = import.meta.env.DEV ? lazy(() => import("./components/ApiDebugPanel")) : null;
+
 /**
  * RBS SDK 演示应用
  */
 export default function App() {
   const [mode, setMode] = useState<Mode>("edit");
   const [exampleKey, setExampleKey] = useState<ExampleKey>("classic");
+  const [mounted, setMounted] = useState(false);
   const jsonRef = useRef<JsonType>(EXAMPLE.classic);
   const hostRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<RbsEngine | null>(null);
@@ -53,6 +56,8 @@ export default function App() {
       await engine.mount(hostElement);
       if (cancelled) return;
       await engine.importJSON(jsonRef.current);
+      if (cancelled) return;
+      setMounted(true);
     }
 
     start().catch((error) => console.error("[playground] mount failed:", error));
@@ -69,6 +74,7 @@ export default function App() {
     const engine = engineRef.current;
     if (!engine) return;
     engineRef.current = null;
+    setMounted(false);
     const destroyPromise = engine.destroy();
     destroyPromiseRef.current = destroyPromise;
     await destroyPromise;
@@ -124,7 +130,14 @@ export default function App() {
           </Space>
         </header>
       )}
-      <div className='playground__host' key={`${mode}-${exampleKey}`} ref={hostRef} />
+      <div className='playground__body'>
+        <div className='playground__host' key={`${mode}-${exampleKey}`} ref={hostRef} />
+        {ApiDebugPanel ? (
+          <Suspense fallback={<div className='playground__debugFallback'>加载调试面板…</div>}>
+            <ApiDebugPanel getApi={() => engineRef.current?.api} mode={mode} ready={mounted} />
+          </Suspense>
+        ) : null}
+      </div>
     </div>
   );
 }

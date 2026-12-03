@@ -38,6 +38,34 @@ export default function Screen() {
 
 Call `enablePreview()` before importing JSON to switch to the read-only preview mode.
 
+## Screen State API
+
+After `mount` and `importJSON`, read and write the current screen state through `engine.api`. Calls are rejected before mounting or after destroy, and writes are rejected in preview mode.
+
+```ts
+await engine.mount(hostRef.current!);
+await engine.importJSON(EXAMPLE.classic);
+
+const screen = await engine.api.getScreen();
+const added = await engine.api.addComponent({ cId: "title", x: 40, y: 32 });
+await engine.api.updateComponents({ id: added.results[0].id!, changes: { x: 80 } });
+await engine.api.removeComponents(added.results[0].id!);
+```
+
+| Method | Description |
+| --- | --- |
+| `getComponents()` | Registered component templates |
+| `getComponentNodes()` | Component nodes of the current page |
+| `getComponent(id)` | A single component node |
+| `getScreen()` | Whole screen JSON |
+| `addComponent(input \| input[])` | Add components |
+| `updateComponents(input \| input[])` | Update components |
+| `removeComponents(id \| id[])` | Remove components |
+
+Write methods return `WriteResult`: an overall `ok` plus per-item results. If any item in a batch is invalid, nothing is written; the invalid item reports its error code and the others report `batch_aborted`. Methods reject when preconditions fail, such as not being mounted or writing in preview mode.
+
+Each write call appends one history record. Read methods return shallow copies, so mutating them does not affect engine state.
+
 ## Links
 
 - Repository and full documentation: https://github.com/tangjiahui-cn/react-big-screen
