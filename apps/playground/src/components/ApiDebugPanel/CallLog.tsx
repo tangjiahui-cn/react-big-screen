@@ -26,38 +26,40 @@ export default function CallLog(props: CallLogProps) {
           清空
         </Button>
       </div>
-      {records.length ? (
-        records.map((record) => (
-          <div key={record.id} className='apiDebug__logItem'>
-            <button
-              className='apiDebug__logRow'
-              onClick={() => setExpandedId(expandedId === record.id ? undefined : record.id)}
-            >
-              <span>{record.time}</span>
-              <span>{record.method}</span>
-              <span className={record.ok ? "apiDebug__ok" : "apiDebug__err"}>
-                {record.ok ? "ok" : "error"}
-              </span>
-              <span>{record.duration}ms</span>
-            </button>
-            {expandedId === record.id ? (
-              <div className='apiDebug__logDetail'>
-                <div className='apiDebug__label'>请求</div>
-                <pre className='apiDebug__json'>{JSON.stringify(record.request, null, 2)}</pre>
-                <div className='apiDebug__label'>响应</div>
-                <pre className='apiDebug__json'>
-                  {JSON.stringify(record.error ?? record.response, null, 2)}
-                </pre>
-                <Button size='small' onClick={() => onReplay(record)}>
-                  重放
-                </Button>
-              </div>
-            ) : null}
-          </div>
-        ))
-      ) : (
-        <div className='apiDebug__empty'>暂无调用</div>
-      )}
+      <div className='apiDebug__logList'>
+        {records.length ? (
+          records.map((record) => (
+            <div key={record.id} className='apiDebug__logItem'>
+              <button
+                className='apiDebug__logRow'
+                onClick={() => setExpandedId(expandedId === record.id ? undefined : record.id)}
+              >
+                <span>{record.time}</span>
+                <span>{record.method}</span>
+                <span className={record.ok ? "apiDebug__ok" : "apiDebug__err"}>
+                  {record.ok ? "ok" : "error"}
+                </span>
+                <span>{record.duration}ms</span>
+              </button>
+              {expandedId === record.id ? (
+                <div className='apiDebug__logDetail'>
+                  <div className='apiDebug__label'>请求</div>
+                  <pre className='apiDebug__json'>{JSON.stringify(record.request, null, 2)}</pre>
+                  <div className='apiDebug__label'>响应</div>
+                  <pre className='apiDebug__json'>
+                    {JSON.stringify(record.error ?? record.response, null, 2)}
+                  </pre>
+                  <Button size='small' onClick={() => onReplay(record)}>
+                    重放
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+          ))
+        ) : (
+          <div className='apiDebug__empty'>暂无调用</div>
+        )}
+      </div>
     </div>
   );
 }

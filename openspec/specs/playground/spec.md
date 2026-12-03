@@ -76,9 +76,9 @@ playground 必须（MUST）是仓库唯一的线上部署产物；GitHub Actions
 - **WHEN** 查看部署工作流
 - **THEN** 不存在阿里云或日本服务器的 SSH 部署步骤
 
-### Requirement: 开发调试面板
+### Requirement: 调试面板开关
 
-playground 必须（MUST）在开发环境下提供大屏状态 API 的调试面板，固定在右侧并可展开收起，覆盖全部查询与增删改操作；生产构建不得包含该面板。
+playground 必须（MUST）在开发环境默认展示大屏状态 API 的调试面板，并在地址栏带 `debug=1` 时于生产构建中同样展示；面板固定在右侧、可展开收起，覆盖全部查询与增删改操作。面板按需懒加载，未启用时不加载其代码。
 
 #### Scenario: 开发环境展示面板
 
@@ -100,7 +100,12 @@ playground 必须（MUST）在开发环境下提供大屏状态 API 的调试面
 - **WHEN** 双击面板左侧拖拽条
 - **THEN** 面板宽度恢复默认值
 
-#### Scenario: 生产构建不含面板
+#### Scenario: 地址栏启用面板
 
-- **WHEN** 执行 playground 生产构建
-- **THEN** 构建产物中不包含调试面板
+- **WHEN** 访问 playground 且地址栏带 `?debug=1`
+- **THEN** 即使生产构建也渲染可展开收起的调试面板
+
+#### Scenario: 未启用时不加载面板
+
+- **WHEN** 访问 playground 且地址栏未带 `?debug=1`、也非开发模式
+- **THEN** 页面不渲染调试面板，也不加载调试面板对应的代码分块

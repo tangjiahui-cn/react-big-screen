@@ -54,7 +54,19 @@ function clearSavedJSON(): void {
   }
 }
 
-const ApiDebugPanel = import.meta.env.DEV ? lazy(() => import("./components/ApiDebugPanel")) : null;
+const DEBUG_FLAG = "debug";
+
+/** 地址栏是否带 debug=1 */
+function hasDebugFlag(): boolean {
+  try {
+    return new URLSearchParams(window.location.search).get(DEBUG_FLAG) === "1";
+  } catch {
+    return false;
+  }
+}
+
+const ApiDebugPanel =
+  import.meta.env.DEV || hasDebugFlag() ? lazy(() => import("./components/ApiDebugPanel")) : null;
 
 /**
  * RBS SDK 演示应用
