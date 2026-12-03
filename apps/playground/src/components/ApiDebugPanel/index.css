@@ -8,6 +8,13 @@
   font-size: 12px;
 }
 
+.apiDebug__shell {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  height: 100%;
+}
+
 .apiDebug__resizer {
   flex: 0 0 6px;
   cursor: col-resize;
@@ -40,7 +47,7 @@
 .apiDebug__rail {
   position: absolute;
   top: 50%;
-  right: 0;
+  left: 0;
   z-index: 10;
   display: flex;
   flex-direction: column;
@@ -54,8 +61,8 @@
   border: none;
   border-radius: 12px 0 0 12px;
   box-shadow: -6px 6px 18px rgba(0, 0, 0, 0.35);
-  transform: translateY(-50%);
-  transition: right 0.2s ease, width 0.2s ease, box-shadow 0.2s ease;
+  transform: translate(-100%, -50%);
+  transition: width 0.2s ease, box-shadow 0.2s ease;
 }
 
 .apiDebug__rail:hover {

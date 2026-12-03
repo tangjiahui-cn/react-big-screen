@@ -138,7 +138,7 @@ export default function ApiDebugPanel(props: ApiDebugPanelProps) {
   }
 
   return (
-    <>
+    <div className='apiDebug__shell'>
       {expanded ? (
         <div
           className={`apiDebug__resizer${resizing ? " apiDebug__resizer--active" : ""}`}
@@ -151,7 +151,6 @@ export default function ApiDebugPanel(props: ApiDebugPanelProps) {
       ) : null}
       <button
         className={`apiDebug__rail ${expanded ? "apiDebug__rail--open" : "apiDebug__rail--closed"}`}
-        style={{ right: expanded ? width + 6 : 0 }}
         aria-label={expanded ? "收起调试面板" : "展开调试面板"}
         title={expanded ? "收起调试面板" : "展开调试面板"}
         onClick={() => setExpanded(!expanded)}
@@ -219,6 +218,6 @@ export default function ApiDebugPanel(props: ApiDebugPanelProps) {
           </>
         ) : null}
       </aside>
-    </>
+    </div>
   );
 }
