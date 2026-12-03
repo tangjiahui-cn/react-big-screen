@@ -5,7 +5,7 @@
  * @date 2026/12/3
  */
 import { cloneDeep } from "lodash-es";
-import type { ComponentNodeType, ComponentType, JsonType } from "@/engine";
+import type { ComponentAnimationType, ComponentNodeType, ComponentType, JsonType } from "@/engine";
 import {
   RBS_SCREEN_API_VERSION,
   WRITABLE_COMPONENT_NODE_KEYS,
@@ -21,6 +21,17 @@ import {
 } from "./types";
 
 const WRITABLE_KEY_SET = new Set<string>(WRITABLE_COMPONENT_NODE_KEYS);
+
+/** 新增组件的默认入场动画方向 */
+const DEFAULT_ANIMATION_INITIAL: ComponentAnimationType = "fly-up";
+
+/** 合法的入场动画方向 */
+const ANIMATION_INITIALS = new Set<ComponentAnimationType>([
+  "fly-up",
+  "fly-down",
+  "fly-left",
+  "fly-right",
+]);
 
 /** 构造 API 错误 */
 function createError(
@@ -283,7 +294,31 @@ export class RbsScreenApi {
     if (input.options !== undefined && !this.isPlainObject(input.options)) {
       return createError("invalid_input", "options must be an object");
     }
+    const animationError = this.validateAnimation(input.animation);
+    if (animationError) {
+      return animationError;
+    }
     return this.validateGeometry(input);
+  }
+
+  // 校验入场动画
+  private validateAnimation(
+    animation: AddComponentInput["animation"],
+  ): RbsScreenApiError | undefined {
+    if (animation === undefined) return undefined;
+    if (!this.isPlainObject(animation)) {
+      return createError("invalid_input", "animation must be an object");
+    }
+    if (animation.initial !== undefined && !ANIMATION_INITIALS.has(animation.initial)) {
+      return createError("invalid_input", `animation.initial is invalid: ${animation.initial}`);
+    }
+    if (
+      animation.duration !== undefined &&
+      (!isFiniteNumber(animation.duration) || animation.duration <= 0)
+    ) {
+      return createError("invalid_input", "animation.duration must be a positive number");
+    }
+    return undefined;
   }
 
   // 校验更新入参
@@ -363,6 +398,9 @@ export class RbsScreenApi {
     if (input.name !== undefined) extComponentNode.name = input.name;
     if (input.show !== undefined) extComponentNode.show = input.show;
     if (input.options !== undefined) extComponentNode.options = input.options;
+    extComponentNode.animation = input.animation
+      ? { ...input.animation }
+      : { initial: DEFAULT_ANIMATION_INITIAL };
 
     const componentNode = engine.componentNode.createFromComponent(component, extComponentNode);
     if (input.data !== undefined) {
