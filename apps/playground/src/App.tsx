@@ -11,6 +11,49 @@ const EXAMPLES: { value: ExampleKey; label: string }[] = [
   { value: "multiple_components_interactive", label: "多组件联动" },
 ];
 
+const SAVED_JSON_KEY = "json";
+const EXAMPLE_STORAGE_KEY = "rbs.playground.example";
+
+/** 读取编辑器保存的大屏 JSON */
+function readSavedJSON(): JsonType | undefined {
+  try {
+    const text = window.localStorage.getItem(SAVED_JSON_KEY);
+    if (!text) return undefined;
+    const json = JSON.parse(text);
+    return json && typeof json === "object" ? (json as JsonType) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** 读取上次选择的示例 */
+function readSavedExample(): ExampleKey | undefined {
+  try {
+    const value = window.localStorage.getItem(EXAMPLE_STORAGE_KEY);
+    return EXAMPLES.some((item) => item.value === value) ? (value as ExampleKey) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** 保存选择的示例 */
+function writeSavedExample(key: ExampleKey): void {
+  try {
+    window.localStorage.setItem(EXAMPLE_STORAGE_KEY, key);
+  } catch {
+    // 本地存储不可用时忽略
+  }
+}
+
+/** 清除已保存的大屏 JSON */
+function clearSavedJSON(): void {
+  try {
+    window.localStorage.removeItem(SAVED_JSON_KEY);
+  } catch {
+    // 本地存储不可用时忽略
+  }
+}
+
 const ApiDebugPanel = import.meta.env.DEV ? lazy(() => import("./components/ApiDebugPanel")) : null;
 
 /**
@@ -18,9 +61,10 @@ const ApiDebugPanel = import.meta.env.DEV ? lazy(() => import("./components/ApiD
  */
 export default function App() {
   const [mode, setMode] = useState<Mode>("edit");
-  const [exampleKey, setExampleKey] = useState<ExampleKey>("classic");
+  const [exampleKey, setExampleKey] = useState<ExampleKey>(() => readSavedExample() ?? "classic");
   const [mounted, setMounted] = useState(false);
-  const jsonRef = useRef<JsonType>(EXAMPLE.classic);
+  const [initialJSON] = useState<JsonType>(() => readSavedJSON() ?? EXAMPLE[exampleKey]);
+  const jsonRef = useRef<JsonType>(initialJSON);
   const hostRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<RbsEngine | null>(null);
   const destroyPromiseRef = useRef<Promise<void>>(Promise.resolve());
@@ -96,6 +140,8 @@ export default function App() {
 
   async function switchExample(key: ExampleKey) {
     await stopEngine();
+    writeSavedExample(key);
+    clearSavedJSON();
     jsonRef.current = EXAMPLE[key];
     setExampleKey(key);
   }
