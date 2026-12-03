@@ -1,6 +1,8 @@
 # @rbs-ai/editor
 
-A DSL-driven visual editor built with React 18 and TypeScript. It can be embedded into a React application through the `RbsEngine` SDK.
+中文 | [English](./README.en.md)
+
+基于 React 18 与 TypeScript 的 DSL 驱动可视化编辑器，可通过 `RbsEngine` SDK 嵌入 React 应用。
 
 ## 安装
 

@@ -4,6 +4,7 @@ React-Big-Screen 是一个从0到1设计的 React 可视化编辑器。
 
 ## 硬性规则
 
+- 当修改此文件（AGENTS.md 或 CLAUDE.md）时，必须要用户确认可以后才允许。
 - 执行任何操作前，必须读取并遵循 [docs/principles.md](docs/principles.md)。
 - 写会落地的前端代码或注释（含回复中的代码块）前，必须读取并遵循 [docs/code-comment.md](docs/code-comment.md)。
 - 修改 `/packages/editor/src` 目录前，必须读取 [docs/architecture.md](docs/architecture.md)。
@@ -91,7 +92,9 @@ pnpm test -t "reports the 1-based line number"   # 只跑名字匹配的用例
 
 文档默认中文：`{name}.md` 即中文正文，不再有 `.zh.md` 后缀，也不再有配对清单与校验脚本。
 
-唯一例外是 [README.en.md](README.en.md)——它是 npm / GitHub 门面上的英文版，与中文 [README.md](README.md) 互为语言切换行。其余文档只维护中文，不要创建英文副本。
+README 例外：仓库根目录与每个子包的 README 都维护中英两份——[README.md](README.md) 是默认的中文正文，同目录下的 `README.en.md` 是英文版，两者在标题下互为语言切换行。切换行固定写作 `中文 | English`，中英两侧的标签文字保持一致。新增子包时同时补齐这两个文件。
+
+其余文档只维护中文，不要创建英文副本。
 
 产品 UI 的国际化见 `packages/editor/src/i18n/`，与本节的文档语言无关。
 

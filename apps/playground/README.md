@@ -1,5 +1,7 @@
 # @rbs-ai/playground
 
+中文 | [English](./README.en.md)
+
 挂载 `@rbs-ai/editor` SDK 的演示应用，也是仓库唯一的线上部署产物。
 
 ## 功能
