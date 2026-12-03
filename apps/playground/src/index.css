@@ -48,3 +48,9 @@ body {
   flex: 1;
   min-height: 0;
 }
+
+.playground__preview {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}

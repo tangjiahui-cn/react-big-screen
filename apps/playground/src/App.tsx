@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Button, Select, Space } from "antd";
 import { EXAMPLE, RbsEngine } from "@rbs-ai/editor";
 import type { JsonType } from "@rbs-ai/editor";
+import { savePreviewJSON } from "./PreviewPage";
 
 type Mode = "edit" | "preview";
 type ExampleKey = keyof typeof EXAMPLE;
@@ -55,6 +56,19 @@ function clearSavedJSON(): void {
 }
 
 const DEBUG_FLAG = "debug";
+const PREVIEW_WINDOW_NAME = "rbs-playground-preview";
+
+/** 在新窗口打开预览页 */
+function openPreviewPage(): void {
+  const url = `${window.location.origin}${window.location.pathname}#/preview`;
+  const preview = window.open(url, PREVIEW_WINDOW_NAME);
+  if (!preview) return;
+  try {
+    if (preview.location.href === url) preview.location.reload();
+  } catch {
+    // 新窗口尚未就绪时忽略
+  }
+}
 
 /** 地址栏是否带 debug=1 */
 function hasDebugFlag(): boolean {
@@ -102,10 +116,9 @@ export default function App() {
       }
 
       engine.on("startPreview", () => {
-        engine?.exportJSON().then(async (json) => {
-          jsonRef.current = json;
-          await stopEngine();
-          setMode("preview");
+        engine?.exportJSON().then((json) => {
+          savePreviewJSON(json);
+          openPreviewPage();
         });
       });
 
