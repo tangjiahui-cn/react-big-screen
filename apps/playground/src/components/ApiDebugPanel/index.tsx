@@ -11,6 +11,7 @@ import QueryTab from "./QueryTab";
 import AddTab from "./AddTab";
 import UpdateTab from "./UpdateTab";
 import RemoveTab from "./RemoveTab";
+import AiMockTab from "./AiMockTab";
 import CallLog from "./CallLog";
 import "./index.css";
 import { useApiCall, type ApiCallRecord } from "./useApiCall";
@@ -18,11 +19,15 @@ import { useApiCall, type ApiCallRecord } from "./useApiCall";
 const DEFAULT_WIDTH = 320;
 const MIN_WIDTH = 320;
 const MAX_WIDTH = 720;
+const DEFAULT_LOG_HEIGHT = 220;
+const MIN_LOG_HEIGHT = 96;
+const MIN_CONTENT_HEIGHT = 140;
 const EXPANDED_STORAGE_KEY = "rbs.playground.apiDebug.expanded";
 
-type DebugKind = "query" | "add" | "update" | "remove";
+type DebugKind = "query" | "add" | "update" | "remove" | "ai_mock";
 
 const KIND_OPTIONS = [
+  { value: "ai_mock", label: "AI_MOCK" },
   { value: "query", label: "查询" },
   { value: "add", label: "新增" },
   { value: "update", label: "更新" },
@@ -62,9 +67,11 @@ export interface ApiDebugPanelProps {
 export default function ApiDebugPanel(props: ApiDebugPanelProps) {
   const { getApi, mode, ready } = props;
   const [expanded, setExpanded] = useState(readExpanded);
-  const [kind, setKind] = useState<DebugKind>("query");
+  const [kind, setKind] = useState<DebugKind>("ai_mock");
   const [width, setWidth] = useState(DEFAULT_WIDTH);
   const [resizing, setResizing] = useState(false);
+  const [logHeight, setLogHeight] = useState(DEFAULT_LOG_HEIGHT);
+  const [logResizing, setLogResizing] = useState(false);
   const [templates, setTemplates] = useState<RegisteredComponent[]>([]);
   const [nodes, setNodes] = useState<ComponentNodeType[]>([]);
   const { records, call, clear } = useApiCall();
@@ -135,8 +142,42 @@ export default function ApiDebugPanel(props: ApiDebugPanelProps) {
     target.addEventListener("pointercancel", handleEnd);
   }
 
+  function handleLogResizeStart(event: ReactPointerEvent<HTMLDivElement>) {
+    event.preventDefault();
+    const target = event.currentTarget;
+    const startY = event.clientY;
+    const startHeight = logHeight;
+    const panel = target.closest(".apiDebug") as HTMLElement | null;
+    const content = panel?.querySelector<HTMLElement>(".apiDebug__content");
+    const fixedHeight =
+      panel && content ? panel.clientHeight - content.clientHeight - startHeight : 0;
+    const maxHeight = panel
+      ? Math.max(MIN_LOG_HEIGHT, panel.clientHeight - fixedHeight - MIN_CONTENT_HEIGHT)
+      : MIN_LOG_HEIGHT;
+    target.setPointerCapture(event.pointerId);
+    setLogResizing(true);
+
+    const handleMove = (moveEvent: PointerEvent) => {
+      const next = startHeight - (moveEvent.clientY - startY);
+      setLogHeight(Math.min(maxHeight, Math.max(MIN_LOG_HEIGHT, next)));
+    };
+    const handleEnd = () => {
+      setLogResizing(false);
+      if (target.hasPointerCapture(event.pointerId)) {
+        target.releasePointerCapture(event.pointerId);
+      }
+      target.removeEventListener("pointermove", handleMove);
+      target.removeEventListener("pointerup", handleEnd);
+      target.removeEventListener("pointercancel", handleEnd);
+    };
+
+    target.addEventListener("pointermove", handleMove);
+    target.addEventListener("pointerup", handleEnd);
+    target.addEventListener("pointercancel", handleEnd);
+  }
+
   return (
-    <>
+    <div className='apiDebug__shell'>
       {expanded ? (
         <div
           className={`apiDebug__resizer${resizing ? " apiDebug__resizer--active" : ""}`}
@@ -149,7 +190,6 @@ export default function ApiDebugPanel(props: ApiDebugPanelProps) {
       ) : null}
       <button
         className={`apiDebug__rail ${expanded ? "apiDebug__rail--open" : "apiDebug__rail--closed"}`}
-        style={{ right: expanded ? width + 6 : 0 }}
         aria-label={expanded ? "收起调试面板" : "展开调试面板"}
         title={expanded ? "收起调试面板" : "展开调试面板"}
         onClick={() => setExpanded(!expanded)}
@@ -191,23 +231,44 @@ export default function ApiDebugPanel(props: ApiDebugPanelProps) {
               />
             </div>
             <div className='apiDebug__content'>
-              <div hidden={kind !== "query"}>
+              <div className='apiDebug__pane' hidden={kind !== "query"}>
                 <QueryTab api={api} nodes={nodes} templates={templates} call={call} />
               </div>
-              <div hidden={kind !== "add"}>
+              <div className='apiDebug__pane' hidden={kind !== "add"}>
                 <AddTab api={api} templates={templates} call={call} refresh={refresh} />
               </div>
-              <div hidden={kind !== "update"}>
+              <div className='apiDebug__pane' hidden={kind !== "update"}>
                 <UpdateTab api={api} nodes={nodes} call={call} refresh={refresh} />
               </div>
-              <div hidden={kind !== "remove"}>
+              <div className='apiDebug__pane' hidden={kind !== "remove"}>
                 <RemoveTab api={api} nodes={nodes} call={call} refresh={refresh} />
               </div>
+              <div className='apiDebug__pane' hidden={kind !== "ai_mock"}>
+                <AiMockTab
+                  getApi={getApi}
+                  mode={mode}
+                  ready={ready}
+                  call={call}
+                  refresh={refresh}
+                />
+              </div>
             </div>
-            <CallLog records={records} onClear={clear} onReplay={handleReplay} />
+            <div className='apiDebug__logArea' style={{ height: logHeight }}>
+              <div
+                className={`apiDebug__logResizer${
+                  logResizing ? " apiDebug__logResizer--active" : ""
+                }`}
+                role='separator'
+                aria-orientation='horizontal'
+                title='拖拽调整调用记录高度，双击复位'
+                onPointerDown={handleLogResizeStart}
+                onDoubleClick={() => setLogHeight(DEFAULT_LOG_HEIGHT)}
+              />
+              <CallLog records={records} onClear={clear} onReplay={handleReplay} />
+            </div>
           </>
         ) : null}
       </aside>
-    </>
+    </div>
   );
 }

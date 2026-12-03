@@ -28,6 +28,10 @@ react-big-screen 是一个基于 React 18 的可视化大屏编辑器，通过�
 
 <img src="https://raw.githubusercontent.com/tangjiahui-cn/assets/master/rbs-ai/readme-preview-20261201.png" style="max-width: 100%;max-height: 500px;" alt="react-big-screen 预览页">
 
+调试模式：
+
+<img src="https://raw.githubusercontent.com/tangjiahui-cn/assets/master/rbs-ai/readme-debug-20261203-2.png" style="max-width: 100%;max-height: 500px;" alt="react-big-screen 调试模式">
+
 ## 核心功能
 
 - ✅ 拖拽系统
@@ -147,6 +151,7 @@ import "@rbs-ai/editor/es/style.css";
 最快体验方式是在线编辑，无需安装：
 
 - 在线 playground：[https://tangjiahui-cn.github.io/react-big-screen](https://tangjiahui-cn.github.io/react-big-screen)
+- 在线调试 SDK：[https://tangjiahui-cn.github.io/react-big-screen?debug=1](https://tangjiahui-cn.github.io/react-big-screen?debug=1)
 - 功能 demo（多组件联动）：在 playground 顶部切换 `multiple-components-interactive` 示例
 
 本地运行完整编辑器：

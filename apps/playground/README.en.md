@@ -9,6 +9,7 @@ The demo application that mounts the `@rbs-ai/editor` SDK, and the only artifact
 - Mount / destroy the editor SDK
 - Switch between edit and preview modes
 - Load the built-in `classic` and `multiple_components_interactive` examples
+- Debug panel: shown by default in development, opened on the deployed site with `?debug=1`
 
 ## Startup
 

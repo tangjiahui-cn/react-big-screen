@@ -28,6 +28,10 @@ Preview mode:
 
 <img src="https://raw.githubusercontent.com/tangjiahui-cn/assets/master/rbs-ai/readme-preview-20261201.png" height="200" alt="react-big-screen preview page">
 
+Debug mode:
+
+<img src="https://raw.githubusercontent.com/tangjiahui-cn/assets/master/rbs-ai/readme-debug-20261203-2.png" height="200" alt="react-big-screen debug mode">
+
 ## Core Features
 
 - ✅ Drag & drop system
@@ -147,6 +151,7 @@ import "@rbs-ai/editor/es/style.css";
 The fastest way to try it is the online editor — no installation needed:
 
 - Online playground: [https://tangjiahui-cn.github.io/react-big-screen](https://tangjiahui-cn.github.io/react-big-screen)
+- Online debug SDK: [https://tangjiahui-cn.github.io/react-big-screen?debug=1](https://tangjiahui-cn.github.io/react-big-screen?debug=1)
 - Feature demo (multi-component interaction): switch to the `multiple-components-interactive` example in the playground top bar
 
 Run the full editor locally:

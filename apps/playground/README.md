@@ -9,6 +9,7 @@
 - 挂载/销毁编辑器 SDK
 - 编辑与预览模式切换
 - 加载 `classic`、`multiple_components_interactive` 内置示例
+- 调试面板：开发环境默认展示，线上可用地址栏 `?debug=1` 打开
 
 ## 启动
 

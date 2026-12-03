@@ -153,7 +153,7 @@ export default function QueryTab(props: QueryTabProps) {
       ) : result === undefined ? (
         <div className='apiDebug__empty'>选择查询后点击调用</div>
       ) : (
-        <pre className='apiDebug__json'>{JSON.stringify(result, null, 2)}</pre>
+        <pre className='apiDebug__json apiDebug__json--fill'>{JSON.stringify(result, null, 2)}</pre>
       )}
     </div>
   );

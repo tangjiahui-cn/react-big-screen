@@ -4,7 +4,13 @@
  * @author tangjiahui
  * @date 2026/12/3
  */
-import type { ComponentNodeType, Engine, EventData, PanelData } from "@/engine";
+import type {
+  ComponentAnimationConfig,
+  ComponentNodeType,
+  Engine,
+  EventData,
+  PanelData,
+} from "@/engine";
 
 /** API 版本 */
 export const RBS_SCREEN_API_VERSION = 1;
@@ -62,6 +68,8 @@ export interface AddComponentInput {
   options?: Record<string, any>;
   /** 静态数据 */
   data?: any;
+  /** 入场动画 */
+  animation?: ComponentAnimationConfig;
 }
 
 /** 更新组件入参 */

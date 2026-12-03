@@ -108,6 +108,17 @@ export interface ComponentNodeEvent {
   targets?: ComponentNodeEventTarget[]; // 触发目标
 }
 
+/** 组件初次出现动画 */
+export type ComponentAnimationType = "fly-up" | "fly-down" | "fly-left" | "fly-right";
+
+/** 组件动画配置 */
+export interface ComponentAnimationConfig {
+  /** 初次出现动画 */
+  initial?: ComponentAnimationType;
+  /** 初次出现动画时长（ms） */
+  duration?: number;
+}
+
 // 组件数据实例类型 (会被保存)
 export interface ComponentNodeType extends BaseComponent {
   id: string; // 实例id
@@ -116,6 +127,8 @@ export interface ComponentNodeType extends BaseComponent {
   groupId?: string; // 所属成组的id
   show?: boolean; // 控制组件是否显示
   pageId?: string; // 页面id（默认 default）
+  /** 动画配置 */
+  animation?: ComponentAnimationConfig;
 
   // 交互事件
   events?: ComponentNodeEvent[];
@@ -165,6 +178,16 @@ export interface JsonType {
   pages?: JsonTypePage[]; // 所有页
 }
 
+/** 页面动画配置 */
+export interface PageAnimationOptions {
+  /** 是否启用抖动 */
+  jitterEnabled?: boolean;
+  /** 抖动最小偏移（ms） */
+  jitterMin?: number;
+  /** 抖动最大偏移（ms） */
+  jitterMax?: number;
+}
+
 // 页面
 export interface JsonTypePage {
   id: string; // 页面id
@@ -177,6 +200,8 @@ export interface JsonTypePage {
     whiteBoardColor?: string; // 白板背景
     bordered?: boolean; // 是否显示边框
     borderColor?: string; // 边框颜色
+    /** 页面动画配置 */
+    animation?: PageAnimationOptions;
   };
 }
 
@@ -196,6 +221,8 @@ export interface InstanceType {
   getContainerDom: () => HTMLDivElement; // 获取容器dom
   getComponentNode: () => ComponentNodeType; // 获取实例对应的 componentNode
   getComponent: () => ComponentType; // 获取实例的 component
+  /** 播放初次出现动画 */
+  playAnimation: () => void;
   reloadRequest: () => void; // 重新载入request
   /**
    * 立刻请求一次

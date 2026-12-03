@@ -73,6 +73,9 @@ export default {
     dataSource: {
       title: "dataSource",
     },
+    animation: {
+      title: "animation",
+    },
     interactive: {
       title: "interactive",
     },

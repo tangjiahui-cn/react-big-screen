@@ -75,6 +75,9 @@ export interface LocaleType {
     dataSource: {
       title: string;
     };
+    animation: {
+      title: string;
+    };
     interactive: {
       title: string;
     };

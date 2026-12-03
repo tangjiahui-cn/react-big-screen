@@ -20,6 +20,11 @@ import { useEffectOnce, useListenRef } from "@/hooks";
 import { useUpdateEffect } from "ahooks";
 import Mask, { MaskRefType } from "./components/Mask";
 import { useEngineContext } from "@/export/context";
+import {
+  getAnimationJitterOffset,
+  getComponentAnimationClass,
+  getJitteredAnimationDuration,
+} from "@/pages/componentAnimation";
 
 interface RenderComponentProps {
   componentNode: ComponentNodeType;
@@ -66,8 +71,17 @@ export default function RenderComponentNode(props: RenderComponentProps) {
 
 function ScopeRenderComponentNode(props: ScopeRenderComponentNodeProps) {
   const { component, componentNode } = props;
+  const { engine } = useEngineContext();
   const componentNodeRef = useListenRef<ComponentNodeType>(componentNode);
   const containerDomRef = useRef<HTMLDivElement>(null);
+  const [animationJitterOffset] = useState(() => {
+    const page = engine.page.get(engine.config.getCurrentPage());
+    return getAnimationJitterOffset(page?.options?.animation);
+  });
+  const animationClass = getComponentAnimationClass(componentNode.animation?.initial);
+  const animationDuration = animationClass
+    ? `${getJitteredAnimationDuration(componentNode.animation?.duration, animationJitterOffset)}ms`
+    : undefined;
 
   // 注册接口请求相关
   const { dataSource, requestInstance } = useComponentNodeRequest(componentNode);
@@ -109,6 +123,17 @@ function ScopeRenderComponentNode(props: ScopeRenderComponentNodeProps) {
     getComponent(): ComponentType {
       return component;
     },
+    // 播放初次出现动画
+    playAnimation() {
+      const dom = containerDomRef.current;
+      const targetClass = getComponentAnimationClass(componentNodeRef.current.animation?.initial);
+      if (!dom || !targetClass) {
+        return;
+      }
+      dom.classList.remove(targetClass);
+      void dom.offsetWidth;
+      dom.classList.add(targetClass);
+    },
     // 重新载入request配置
     reloadRequest() {
       requestInstance.reload();
@@ -122,6 +147,7 @@ function ScopeRenderComponentNode(props: ScopeRenderComponentNodeProps) {
   return (
     <div
       ref={containerDomRef}
+      className={animationClass}
       style={{
         position: "absolute",
         opacity: componentNode.lock ? 0.75 : 1,
@@ -130,6 +156,7 @@ function ScopeRenderComponentNode(props: ScopeRenderComponentNodeProps) {
         width: componentNode.width,
         height: componentNode.height,
         zIndex: componentNode.level,
+        animationDuration,
       }}
       onMouseEnter={() => {
         // 手动控制样式（以此实现通过组件外控制当前组件hover效果）
