@@ -3,5 +3,11 @@ import "antd/dist/antd.min.css";
 import "@rbs-ai/editor/es/style.css";
 import "./index.css";
 import App from "./App";
+import PreviewPage from "./PreviewPage";
 
-createRoot(document.getElementById("root")!).render(<App />);
+/** 地址栏 hash 是否指向预览页 */
+function isPreviewRoute(): boolean {
+  return window.location.hash.startsWith("#/preview");
+}
+
+createRoot(document.getElementById("root")!).render(isPreviewRoute() ? <PreviewPage /> : <App />);
