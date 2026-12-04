@@ -223,6 +223,13 @@ export class RbsScreenApi {
     };
   }
 
+  /** 删除当前页全部组件 */
+  public async removeAllComponents(): Promise<RemoveResult> {
+    this.assertWritable();
+    const ids = this.host.engine.componentNode.getAll().map((componentNode) => componentNode.id);
+    return this.removeComponents(ids);
+  }
+
   /*************************** 门禁 ***************************/
 
   // 校验已就绪

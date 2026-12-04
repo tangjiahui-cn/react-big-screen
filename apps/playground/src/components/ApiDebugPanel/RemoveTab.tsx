@@ -38,6 +38,19 @@ export default function RemoveTab(props: RemoveTabProps) {
     }
   }
 
+  async function handleRemoveAll() {
+    if (!api) return;
+    const outcome = await call("removeAllComponents", undefined, () => api.removeAllComponents());
+    const removedIds = outcome.response?.removedIds ?? [];
+    setRejected(outcome.error);
+    setResult(outcome.error ? undefined : outcome.response);
+    setRequested(removedIds);
+    if (!outcome.error) {
+      setIds([]);
+      await refresh();
+    }
+  }
+
   const cascadeIds = (result?.removedIds ?? []).filter((id: string) => !requested.includes(id));
 
   return (
@@ -58,6 +71,13 @@ export default function RemoveTab(props: RemoveTabProps) {
         <Button size='small' type='primary' onClick={handleCall} disabled={!api || !ids.length}>
           调用
         </Button>
+      </div>
+
+      <div className='apiDebug__row'>
+        <Button size='small' danger onClick={handleRemoveAll} disabled={!api || !nodes.length}>
+          清空当前页
+        </Button>
+        <span className='apiDebug__hint'>删除当前页全部组件（含全页面组件）</span>
       </div>
 
       {rejected ? (

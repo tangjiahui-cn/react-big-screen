@@ -103,12 +103,22 @@
 
 ### Requirement: 组件删除
 
-状态 API 必须（MUST）支持删除一个或多个组件；删除容器组件时必须（MUST）级联删除其子组件，并返回实际被删除的全部 id。
+状态 API 必须（MUST）支持删除一个或多个组件，也必须（MUST）支持一次性删除当前页全部组件（含全页面组件）；删除容器组件时必须（MUST）级联删除其子组件，并返回实际被删除的全部 id。
 
 #### Scenario: 删除多个组件
 
 - **WHEN** 一次删除多个组件 id
 - **THEN** 这些组件从当前页移除，结果中的已删除 id 列表包含全部入参 id
+
+#### Scenario: 清空当前页
+
+- **WHEN** 调用 `api.removeAllComponents()`
+- **THEN** 当前页组件全部移除，结果中的已删除 id 列表包含全部被删除的组件 id
+
+#### Scenario: 清空空页面
+
+- **WHEN** 当前页没有组件时调用 `api.removeAllComponents()`
+- **THEN** 返回成功结果，已删除 id 列表为空，且不新增历史记录
 
 #### Scenario: 容器级联删除
 

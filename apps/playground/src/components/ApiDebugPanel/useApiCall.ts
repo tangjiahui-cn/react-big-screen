@@ -14,7 +14,8 @@ export type ApiMethodName =
   | "getScreen"
   | "addComponent"
   | "updateComponents"
-  | "removeComponents";
+  | "removeComponents"
+  | "removeAllComponents";
 
 /** 单次调用记录 */
 export interface ApiCallRecord {

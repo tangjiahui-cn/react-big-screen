@@ -50,6 +50,7 @@ const screen = await engine.api.getScreen();
 const added = await engine.api.addComponent({ cId: "title", x: 40, y: 32 });
 await engine.api.updateComponents({ id: added.results[0].id!, changes: { x: 80 } });
 await engine.api.removeComponents(added.results[0].id!);
+await engine.api.removeAllComponents();
 ```
 
 | Method | Description |
@@ -61,6 +62,7 @@ await engine.api.removeComponents(added.results[0].id!);
 | `addComponent(input \| input[])` | Add components |
 | `updateComponents(input \| input[])` | Update components |
 | `removeComponents(id \| id[])` | Remove components |
+| `removeAllComponents()` | Remove all components on the current page, including global components |
 
 Write methods return `WriteResult`: an overall `ok` plus per-item results. If any item in a batch is invalid, nothing is written; the invalid item reports its error code and the others report `batch_aborted`. Methods reject when preconditions fail, such as not being mounted or writing in preview mode.
 

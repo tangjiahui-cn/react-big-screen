@@ -50,6 +50,7 @@ const screen = await engine.api.getScreen();
 const added = await engine.api.addComponent({ cId: "title", x: 40, y: 32 });
 await engine.api.updateComponents({ id: added.results[0].id!, changes: { x: 80 } });
 await engine.api.removeComponents(added.results[0].id!);
+await engine.api.removeAllComponents();
 ```
 
 | 方法 | 说明 |
@@ -61,6 +62,7 @@ await engine.api.removeComponents(added.results[0].id!);
 | `addComponent(input \| input[])` | 新增组件 |
 | `updateComponents(input \| input[])` | 更新组件 |
 | `removeComponents(id \| id[])` | 删除组件 |
+| `removeAllComponents()` | 删除当前页全部组件（含全页面组件） |
 
 写操作返回 `WriteResult`：整体 `ok` 加逐条结果。批量中任一条不合法则整批不写入，不合法条目返回具体错误码，其余返回 `batch_aborted`。未挂载、预览态写等前置条件失败时方法 reject。
 
