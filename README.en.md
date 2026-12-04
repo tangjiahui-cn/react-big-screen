@@ -28,9 +28,12 @@ Preview mode:
 
 <img src="https://raw.githubusercontent.com/tangjiahui-cn/assets/master/rbs-ai/readme-preview-20261201.png" height="200" alt="react-big-screen preview page">
 
-Debug mode:
+<details>
+<summary>Debug mode (expand to view)</summary>
 
 <img src="https://raw.githubusercontent.com/tangjiahui-cn/assets/master/rbs-ai/readme-debug-20261203-2.png" height="200" alt="react-big-screen debug mode">
+
+</details>
 
 ## Core Features
 

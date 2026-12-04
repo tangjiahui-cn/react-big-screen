@@ -28,9 +28,12 @@ react-big-screen 是一个基于 React 18 的可视化大屏编辑器，通过�
 
 <img src="https://raw.githubusercontent.com/tangjiahui-cn/assets/master/rbs-ai/readme-preview-20261201.png" style="max-width: 100%;max-height: 500px;" alt="react-big-screen 预览页">
 
-调试模式：
+<details>
+<summary>调试模式（展开查看）</summary>
 
 <img src="https://raw.githubusercontent.com/tangjiahui-cn/assets/master/rbs-ai/readme-debug-20261203-2.png" style="max-width: 100%;max-height: 500px;" alt="react-big-screen 调试模式">
+
+</details>
 
 ## 核心功能
 
