@@ -136,10 +136,8 @@ export class RbsScreenApi {
       };
     }
 
-    await this.prepareHistoryBaseline();
     const componentNodes = inputs.map((item) => this.createComponentNode(item));
     this.host.engine.componentNode.add(componentNodes);
-    await this.commitHistory(`SDK 新增 ${componentNodes.length} 个组件`);
 
     return {
       ok: true,
@@ -174,9 +172,7 @@ export class RbsScreenApi {
       };
     }
 
-    await this.prepareHistoryBaseline();
     const componentNodes = inputs.map((item) => this.applyUpdate(item));
-    await this.commitHistory(`SDK 更新 ${componentNodes.length} 个组件`);
 
     return {
       ok: true,
@@ -207,12 +203,10 @@ export class RbsScreenApi {
       };
     }
 
-    await this.prepareHistoryBaseline();
     const beforeIds = new Set(this.host.engine.componentNode.getAll().map((item) => item.id));
     this.host.engine.componentNode.delete(ids);
     const afterIds = new Set(this.host.engine.componentNode.getAll().map((item) => item.id));
     const removedIds = Array.from(beforeIds).filter((value) => !afterIds.has(value));
-    await this.commitHistory(`SDK 删除 ${ids.length} 个组件`);
 
     return {
       ok: true,
@@ -440,20 +434,5 @@ export class RbsScreenApi {
     }
 
     return engine.componentNode.update(input.id, extComponentNode) || originComponentNode;
-  }
-
-  // 记录写前基线
-  private async prepareHistoryBaseline(): Promise<void> {
-    const { engine } = this.host;
-    if (engine.history.getAll().length) return;
-    const json = await engine.getJSON();
-    engine.history.setInitData(cloneDeep(json));
-  }
-
-  // 记录写入历史
-  private async commitHistory(description: string): Promise<void> {
-    const { engine } = this.host;
-    const json = await engine.getJSON();
-    engine.history.add(cloneDeep(json), description);
   }
 }

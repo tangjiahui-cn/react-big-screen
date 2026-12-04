@@ -66,7 +66,7 @@ await engine.api.removeAllComponents();
 
 Write methods return `WriteResult`: an overall `ok` plus per-item results. If any item in a batch is invalid, nothing is written; the invalid item reports its error code and the others report `batch_aborted`. Methods reject when preconditions fail, such as not being mounted or writing in preview mode.
 
-Each write call appends one history record. Read methods return shallow copies, so mutating them does not affect engine state.
+Write calls do not append history records. Read methods return shallow copies, so mutating them does not affect engine state.
 
 ## Links
 
