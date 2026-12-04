@@ -84,8 +84,45 @@ importers:
         specifier: ^3.2.7
         version: 3.2.7(@types/node@24.13.5)(less@4.9.1(supports-color@8.1.1))(supports-color@8.1.1)(terser@5.51.2)
 
+  apps/ai-assistant:
+    dependencies:
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.3.1
+        version: 18.3.1(react@18.3.1)
+    devDependencies:
+      '@types/node':
+        specifier: ^24.13.5
+        version: 24.13.5
+      '@types/react':
+        specifier: ^18.3.1
+        version: 18.3.31
+      '@types/react-dom':
+        specifier: ^18.3.1
+        version: 18.3.7(@types/react@18.3.31)
+      '@vitejs/plugin-react':
+        specifier: ^4.3.1
+        version: 4.7.0(supports-color@8.1.1)(vite@5.4.21(@types/node@24.13.5)(less@4.9.1(supports-color@8.1.1))(terser@5.51.2))
+      cross-env:
+        specifier: ^7.0.3
+        version: 7.0.3
+      typescript:
+        specifier: ^5.5.3
+        version: 5.9.3
+      vite:
+        specifier: ^5.4.1
+        version: 5.4.21(@types/node@24.13.5)(less@4.9.1(supports-color@8.1.1))(terser@5.51.2)
+      vite-plugin-dts:
+        specifier: ^4.5.4
+        version: 4.5.4(@types/node@24.13.5)(rollup@4.63.2)(supports-color@8.1.1)(typescript@5.9.3)(vite@5.4.21(@types/node@24.13.5)(less@4.9.1(supports-color@8.1.1))(terser@5.51.2))
+
   apps/playground:
     dependencies:
+      '@rbs-ai/ai-assistant':
+        specifier: workspace:*
+        version: link:../ai-assistant
       '@rbs-ai/editor':
         specifier: workspace:*
         version: link:../../packages/editor

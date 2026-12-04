@@ -1,0 +1,40 @@
+{
+  "name": "@rbs-ai/ai-assistant",
+  "version": "0.1.2",
+  "private": true,
+  "description": "RBS AI Assistant UI SDK (empty shell)",
+  "author": "tangjiahui-cn",
+  "license": "ISC",
+  "module": "./es/index.mjs",
+  "types": "./types/export/index.d.ts",
+  "files": [
+    "es",
+    "types",
+    "README.md",
+    "README.en.md"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "pnpm build:lib",
+    "build:lib": "pnpm build:esm",
+    "build:esm": "tsc -b && cross-env LIB_MODE=1 vite build -c ./config/vite.buildESM.ts",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.5",
+    "@types/react": "^18.3.1",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.1",
+    "cross-env": "^7.0.3",
+    "typescript": "^5.5.3",
+    "vite": "^5.4.1",
+    "vite-plugin-dts": "^4.5.4"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,323 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
+import { ChatEmpty } from "./ChatEmpty";
+import { ResizeHandles } from "./ResizeHandles";
+import { CollapseIcon } from "./icons/CollapseIcon";
+import { RectIcon } from "./icons/RectIcon";
+import { SendIcon } from "./icons/SendIcon";
+import type { AssistantChatRect, AssistantMode, ResizeDirection } from "./types";
+import "./styles.css";
+
+const VERTICAL_WIDTH = 420;
+const VERTICAL_HEIGHT = 520;
+const MIN_SIZE = 320;
+const EDGE = 12;
+
+/** AI 助手空壳入参 */
+export interface AiAssistantProps {
+  /** 附加类名 */
+  className?: string;
+}
+
+type AssistantStyle = CSSProperties & {
+  "--rbs-ai-open-width": string;
+  "--rbs-ai-chat-left"?: string;
+  "--rbs-ai-chat-top"?: string;
+  "--rbs-ai-chat-width"?: string;
+  "--rbs-ai-chat-height"?: string;
+};
+
+/**
+ * AI 助手空壳
+ */
+export function AiAssistant(props: AiAssistantProps) {
+  const [open, setOpen] = useState(false);
+  const [vertical, setVertical] = useState(false);
+  const [chat, setChat] = useState<AssistantChatRect | null>(null);
+  const [input, setInput] = useState("");
+  const [openWidth, setOpenWidth] = useState(0);
+  const [switching, setSwitching] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [resizing, setResizing] = useState(false);
+  const [activeDir, setActiveDir] = useState<ResizeDirection | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const fabRef = useRef<HTMLButtonElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const mode: AssistantMode = open ? (vertical ? "vertical" : "horizontal") : "closed";
+
+  const clampChat = useCallback((next: AssistantChatRect): AssistantChatRect => {
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const width = Math.max(MIN_SIZE, Math.min(next.width, viewportWidth - EDGE * 2));
+    const height = Math.max(MIN_SIZE, Math.min(next.height, viewportHeight - EDGE * 2));
+    const left = Math.max(EDGE, Math.min(next.left, viewportWidth - width - EDGE));
+    const top = Math.max(EDGE, Math.min(next.top, viewportHeight - height - EDGE));
+    return {
+      left: Math.round(left),
+      top: Math.round(top),
+      width: Math.round(width),
+      height: Math.round(height),
+    };
+  }, []);
+
+  const initChat = useCallback((): AssistantChatRect => {
+    const rect = rootRef.current?.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const width = Math.min(VERTICAL_WIDTH, viewportWidth - EDGE * 2);
+    const height = Math.min(VERTICAL_HEIGHT, viewportHeight - EDGE * 2);
+    const next = clampChat({
+      width,
+      height,
+      left: (rect?.right ?? viewportWidth) - EDGE - width,
+      top: (rect?.bottom ?? viewportHeight) - EDGE - height,
+    });
+    setChat(next);
+    return next;
+  }, [clampChat]);
+
+  const syncWidth = useCallback(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    setOpenWidth(Math.max(0, root.clientWidth - EDGE * 2));
+    setChat((prev) => (prev ? clampChat(prev) : prev));
+  }, [clampChat]);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    syncWidth();
+    const observer = new ResizeObserver(syncWidth);
+    observer.observe(root);
+    window.addEventListener("resize", syncWidth);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", syncWidth);
+    };
+  }, [syncWidth]);
+
+  useEffect(() => {
+    if (!open) return;
+    const timer = window.setTimeout(() => {
+      textareaRef.current?.focus({ preventScroll: true });
+    }, 360);
+    return () => window.clearTimeout(timer);
+  }, [open]);
+
+  const withSwitching = useCallback((action: () => void) => {
+    setSwitching(true);
+    action();
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => setSwitching(false));
+    });
+    window.setTimeout(() => setSwitching(false), 80);
+  }, []);
+
+  const openAssistant = useCallback(() => {
+    if (open) return;
+    if (vertical) {
+      if (!chat) initChat();
+      withSwitching(() => setOpen(true));
+    } else {
+      setOpen(true);
+    }
+  }, [open, vertical, chat, initChat, withSwitching]);
+
+  const collapse = useCallback(() => {
+    if (!open) return;
+    withSwitching(() => setOpen(false));
+    window.setTimeout(() => fabRef.current?.focus({ preventScroll: true }), 40);
+  }, [open, withSwitching]);
+
+  const toggleLayout = useCallback(() => {
+    withSwitching(() => {
+      if (vertical) {
+        setVertical(false);
+        return;
+      }
+      if (!chat) initChat();
+      setVertical(true);
+    });
+  }, [vertical, chat, initChat, withSwitching]);
+
+  const pickPrompt = useCallback((prompt: string) => {
+    setInput(prompt);
+    textareaRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  const onHeaderPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!open || !vertical) return;
+    event.preventDefault();
+    const start = chat ?? initChat();
+    const startX = event.clientX;
+    const startY = event.clientY;
+    setDragging(true);
+
+    const onMove = (moveEvent: PointerEvent) => {
+      setChat(
+        clampChat({
+          ...start,
+          left: start.left + moveEvent.clientX - startX,
+          top: start.top + moveEvent.clientY - startY,
+        }),
+      );
+    };
+
+    const onUp = () => {
+      setDragging(false);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  };
+
+  const onResizeStart = (event: ReactPointerEvent<HTMLDivElement>, dir: ResizeDirection) => {
+    if (!open || !vertical) return;
+    event.preventDefault();
+    const start = chat ?? initChat();
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const right = start.left + start.width;
+    const bottom = start.top + start.height;
+    setResizing(true);
+    setActiveDir(dir);
+
+    const onMove = (moveEvent: PointerEvent) => {
+      const dx = moveEvent.clientX - startX;
+      const dy = moveEvent.clientY - startY;
+      let left = start.left;
+      let top = start.top;
+      let width = start.width;
+      let height = start.height;
+
+      if (dir.includes("e")) {
+        width = Math.max(
+          MIN_SIZE,
+          Math.min(start.width + dx, window.innerWidth - start.left - EDGE),
+        );
+      }
+      if (dir.includes("w")) {
+        left = Math.max(EDGE, Math.min(start.left + dx, right - MIN_SIZE));
+        width = right - left;
+      }
+      if (dir.includes("s")) {
+        height = Math.max(
+          MIN_SIZE,
+          Math.min(start.height + dy, window.innerHeight - start.top - EDGE),
+        );
+      }
+      if (dir.includes("n")) {
+        top = Math.max(EDGE, Math.min(start.top + dy, bottom - MIN_SIZE));
+        height = bottom - top;
+      }
+
+      setChat(clampChat({ left, top, width, height }));
+    };
+
+    const onUp = () => {
+      setResizing(false);
+      setActiveDir(null);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  };
+
+  const layoutLabel = vertical ? "切换为横向输入条" : "切换为竖向聊天框";
+  const className = [
+    "rbs-ai-root",
+    open ? "is-open" : "",
+    vertical ? "is-vertical" : "",
+    switching ? "is-switching" : "",
+    dragging ? "is-dragging" : "",
+    resizing ? "is-resizing" : "",
+    props.className ?? "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const style: AssistantStyle = {
+    "--rbs-ai-open-width": `${openWidth}px`,
+    ...(chat
+      ? {
+          "--rbs-ai-chat-left": `${chat.left}px`,
+          "--rbs-ai-chat-top": `${chat.top}px`,
+          "--rbs-ai-chat-width": `${chat.width}px`,
+          "--rbs-ai-chat-height": `${chat.height}px`,
+        }
+      : {}),
+  };
+
+  return (
+    <div ref={rootRef} className={className} style={style} data-mode={mode}>
+      <section className='rbs-ai-panel' aria-label='AI 助手' aria-hidden={!open}>
+        <div className='rbs-ai-content'>
+          <div className='rbs-ai-actions'>
+            <button
+              className='rbs-ai-icon-btn'
+              type='button'
+              title={layoutLabel}
+              aria-label={layoutLabel}
+              onClick={toggleLayout}
+            >
+              <RectIcon />
+            </button>
+            <button
+              className='rbs-ai-icon-btn'
+              type='button'
+              title='收起'
+              aria-label='收起'
+              onClick={collapse}
+            >
+              <CollapseIcon />
+            </button>
+          </div>
+          {vertical ? (
+            <header className='rbs-ai-header' title='按住拖动' onPointerDown={onHeaderPointerDown}>
+              Assistant
+            </header>
+          ) : null}
+          {vertical ? (
+            <div className='rbs-ai-body'>
+              <ChatEmpty onPick={pickPrompt} />
+            </div>
+          ) : null}
+          <div className='rbs-ai-input'>
+            <textarea
+              ref={textareaRef}
+              className='rbs-ai-textarea'
+              rows={2}
+              value={input}
+              spellCheck={false}
+              placeholder='描述你想搭建的大屏，例如：生成一张华东区域销售监控大屏…'
+              onChange={(event) => setInput(event.target.value)}
+            />
+            <div className='rbs-ai-bar'>
+              <span className='rbs-ai-spacer' />
+              <span className='rbs-ai-hint'>Enter 发送</span>
+              <button className='rbs-ai-send' type='button' aria-label='发送'>
+                <SendIcon />
+              </button>
+            </div>
+          </div>
+        </div>
+        {vertical ? <ResizeHandles activeDir={activeDir} onResizeStart={onResizeStart} /> : null}
+      </section>
+      <button
+        ref={fabRef}
+        className='rbs-ai-fab'
+        type='button'
+        aria-label='打开 AI 助手'
+        aria-expanded={open}
+        onClick={openAssistant}
+      >
+        AI
+      </button>
+    </div>
+  );
+}

@@ -1,0 +1,20 @@
+import { createRoot } from "react-dom/client";
+import { AiAssistant } from "../ui/AiAssistant";
+
+export { AiAssistant } from "../ui/AiAssistant";
+export type { AiAssistantProps } from "../ui/AiAssistant";
+
+/** 挂载 AI 助手，返回销毁方法 */
+export function mountAssistant(el: HTMLElement): { destroy: () => void } {
+  const container = document.createElement("div");
+  container.className = "rbs-ai-mount";
+  el.appendChild(container);
+  const root = createRoot(container);
+  root.render(<AiAssistant />);
+  return {
+    destroy() {
+      root.unmount();
+      container.remove();
+    },
+  };
+}

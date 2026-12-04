@@ -174,7 +174,19 @@ Run the SDK playground locally:
 pnpm dev:playground
 ```
 
-It builds the `@rbs-ai/editor` SDK first, then starts the playground at http://localhost:11001.
+It builds the `@rbs-ai/editor` and `@rbs-ai/ai-assistant` SDKs first, then starts the playground at http://localhost:11001.
+
+Run the AI assistant shell dev page locally:
+
+```shell
+pnpm dev:ai
+```
+
+Default URL: http://localhost:11002. It is a UI shell only, with no business logic. Build all SDKs (editor + assistant):
+
+```shell
+pnpm build:lib
+```
 
 ## Deployment
 

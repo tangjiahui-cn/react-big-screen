@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@rbs-ai/ai-assistant": "workspace:*",
     "@rbs-ai/editor": "workspace:*",
     "antd": "4.24.1",
     "react": "^18.3.1",

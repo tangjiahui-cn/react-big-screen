@@ -174,7 +174,19 @@ pnpm dev
 pnpm dev:playground
 ```
 
-该命令会先构建 `@rbs-ai/editor` SDK，再启动 playground，默认运行在 http://localhost:11001。
+该命令会先构建 `@rbs-ai/editor` 与 `@rbs-ai/ai-assistant` SDK，再启动 playground，默认运行在 http://localhost:11001。
+
+本地运行 AI 助手空壳调试页：
+
+```shell
+pnpm dev:ai
+```
+
+默认运行在 http://localhost:11002；只包含 UI 空壳，不接业务逻辑。构建全部 SDK（editor + assistant）：
+
+```shell
+pnpm build:lib
+```
 
 ## 发布
 

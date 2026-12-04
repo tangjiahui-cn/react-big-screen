@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Button, Select, Space } from "antd";
 import { EXAMPLE, RbsEngine } from "@rbs-ai/editor";
+import { AiAssistant } from "@rbs-ai/ai-assistant";
 import type { JsonType } from "@rbs-ai/editor";
 import { savePreviewJSON } from "./PreviewPage";
 
@@ -202,7 +203,10 @@ export default function App() {
         </header>
       )}
       <div className='playground__body'>
-        <div className='playground__host' key={`${mode}-${exampleKey}`} ref={hostRef} />
+        <div className='playground__stage'>
+          <div className='playground__host' key={`${mode}-${exampleKey}`} ref={hostRef} />
+          <AiAssistant />
+        </div>
         {ApiDebugPanel ? (
           <Suspense fallback={<div className='playground__debugFallback'>加载调试面板…</div>}>
             <ApiDebugPanel getApi={() => engineRef.current?.api} mode={mode} ready={mounted} />

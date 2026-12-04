@@ -15,10 +15,11 @@
   },
   "scripts": {
     "dev": "pnpm --filter @rbs-ai/editor dev",
+    "dev:ai": "pnpm --filter @rbs-ai/ai-assistant dev",
     "dev:playground": "pnpm build:lib && pnpm --filter @rbs-ai/playground dev",
     "build": "pnpm --filter @rbs-ai/editor build:app",
     "build:analyzer": "pnpm --filter @rbs-ai/editor build:analyzer",
-    "build:lib": "turbo run build --filter=@rbs-ai/editor",
+    "build:lib": "turbo run build --filter=@rbs-ai/editor --filter=@rbs-ai/ai-assistant",
     "build-analysis:esm": "pnpm --filter @rbs-ai/editor build-analysis:esm",
     "build:playground": "turbo run build --filter=@rbs-ai/playground",
     "typecheck": "pnpm build:lib && pnpm --filter @rbs-ai/playground typecheck && tsc -p tsconfig.json",

@@ -1,0 +1,93 @@
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: #eef1f5;
+  color: #1f2329;
+  font-family: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.rbs-ai-dev {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.rbs-ai-dev-host {
+  position: relative;
+  width: min(1120px, calc(100vw - 96px));
+  height: min(720px, calc(100vh - 120px));
+  border: 1px dashed #c3cbd6;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 18px 40px rgba(11, 27, 54, 0.06);
+}
+
+.rbs-ai-dev-label {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8a8f99;
+  font-size: 11px;
+}
+
+.rbs-ai-dev-label::before {
+  content: "SDK";
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #eaf3fe;
+  color: #096dd9;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.rbs-ai-dev-size {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  color: #a8adb5;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rbs-ai-dev-hint {
+  margin: 0;
+  color: #8a8f99;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .rbs-ai-dev {
+    padding: 16px 12px;
+  }
+
+  .rbs-ai-dev-host {
+    width: calc(100vw - 24px);
+    height: calc(100vh - 96px);
+  }
+
+  .rbs-ai-dev-hint {
+    max-width: 320px;
+  }
+}
+
+.rbs-ai-static * {
+  transition: none !important;
+  animation: none !important;
+}

@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import "antd/dist/antd.min.css";
 import "@rbs-ai/editor/es/style.css";
+import "@rbs-ai/ai-assistant/es/style.css";
 import "./index.css";
 import App from "./App";
 import PreviewPage from "./PreviewPage";

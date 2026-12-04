@@ -7,6 +7,7 @@
 ## 功能
 
 - 挂载/销毁编辑器 SDK
+- 挂载 AI 助手空壳（`@rbs-ai/ai-assistant`，仅 UI，不接业务逻辑）
 - 编辑与预览模式切换
 - 加载 `classic`、`multiple_components_interactive` 内置示例
 - 调试面板：开发环境默认展示，线上可用地址栏 `?debug=1` 打开
@@ -19,7 +20,7 @@
 pnpm dev:playground
 ```
 
-该命令会先构建 `@rbs-ai/editor` 的 SDK，再启动 playground，默认地址 http://localhost:11001。
+该命令会先构建 `@rbs-ai/editor` 与 `@rbs-ai/ai-assistant` 的 SDK，再启动 playground，默认地址 http://localhost:11001。
 
 只构建 playground：
 
@@ -31,9 +32,11 @@ pnpm build:playground
 
 ## 约束
 
-playground 通过 `workspace:*` 消费 `@rbs-ai/editor` 的构建产物（`es/`、`types/`、`es/style.css`），不直接引用 `packages/editor/src`。因此单独运行 playground 前，必须先构建 editor SDK：
+playground 通过 `workspace:*` 消费 `@rbs-ai/editor` 与 `@rbs-ai/ai-assistant` 的构建产物（`es/`、`types/`、`es/style.css`），不直接引用源码。因此单独运行 playground 前，必须先构建两个 SDK：
 
 ```sh
 pnpm build:lib
 pnpm --filter @rbs-ai/playground dev
 ```
+
+AI 助手目前是空壳演示：可以展开、切换、拖拽、缩放，但不发送消息、不读写会话状态、不修改大屏。
