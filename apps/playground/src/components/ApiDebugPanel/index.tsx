@@ -22,7 +22,6 @@ const MAX_WIDTH = 720;
 const DEFAULT_LOG_HEIGHT = 220;
 const MIN_LOG_HEIGHT = 96;
 const MIN_CONTENT_HEIGHT = 140;
-const EXPANDED_STORAGE_KEY = "rbs.playground.apiDebug.expanded";
 
 type DebugKind = "query" | "add" | "update" | "remove" | "ai_mock";
 
@@ -39,34 +38,26 @@ function clampWidth(width: number): number {
   return Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, width));
 }
 
-/** 读取面板展开状态 */
-function readExpanded(): boolean {
-  try {
-    const value = window.localStorage.getItem(EXPANDED_STORAGE_KEY);
-    return value === null ? true : value === "1";
-  } catch {
-    return true;
-  }
-}
-
-/** 保存面板展开状态 */
-function writeExpanded(expanded: boolean): void {
-  try {
-    window.localStorage.setItem(EXPANDED_STORAGE_KEY, expanded ? "1" : "0");
-  } catch {
-    // 本地存储不可用时忽略
-  }
-}
-
 export interface ApiDebugPanelProps {
   getApi: () => RbsScreenApi | undefined;
   mode: "edit" | "preview";
   ready: boolean;
+  expanded: boolean;
+  onExpandedChange: (expanded: boolean) => void;
+  showRail?: boolean;
+  hidden?: boolean;
 }
 
 export default function ApiDebugPanel(props: ApiDebugPanelProps) {
-  const { getApi, mode, ready } = props;
-  const [expanded, setExpanded] = useState(readExpanded);
+  const {
+    getApi,
+    mode,
+    ready,
+    expanded,
+    onExpandedChange,
+    showRail = true,
+    hidden = false,
+  } = props;
   const [kind, setKind] = useState<DebugKind>("ai_mock");
   const [width, setWidth] = useState(DEFAULT_WIDTH);
   const [resizing, setResizing] = useState(false);
@@ -102,10 +93,6 @@ export default function ApiDebugPanel(props: ApiDebugPanelProps) {
     if (!expanded) return;
     void refresh();
   }, [expanded, mode, ready, refresh]);
-
-  useEffect(() => {
-    writeExpanded(expanded);
-  }, [expanded]);
 
   async function handleReplay(record: ApiCallRecord) {
     const currentApi = getApi();
@@ -177,7 +164,7 @@ export default function ApiDebugPanel(props: ApiDebugPanelProps) {
   }
 
   return (
-    <div className='apiDebug__shell'>
+    <div className={`apiDebug__shell${hidden ? " apiDebug__shell--hidden" : ""}`}>
       {expanded ? (
         <div
           className={`apiDebug__resizer${resizing ? " apiDebug__resizer--active" : ""}`}
@@ -188,26 +175,30 @@ export default function ApiDebugPanel(props: ApiDebugPanelProps) {
           onDoubleClick={() => setWidth(DEFAULT_WIDTH)}
         />
       ) : null}
-      <button
-        className={`apiDebug__rail ${expanded ? "apiDebug__rail--open" : "apiDebug__rail--closed"}`}
-        aria-label={expanded ? "收起调试面板" : "展开调试面板"}
-        title={expanded ? "收起调试面板" : "展开调试面板"}
-        onClick={() => setExpanded(!expanded)}
-      >
-        <svg
-          width='16'
-          height='16'
-          viewBox='0 0 24 24'
-          fill='none'
-          stroke='currentColor'
-          strokeWidth='2.2'
-          strokeLinecap='round'
-          strokeLinejoin='round'
+      {showRail ? (
+        <button
+          className={`apiDebug__rail ${
+            expanded ? "apiDebug__rail--open" : "apiDebug__rail--closed"
+          }`}
+          aria-label={expanded ? "收起调试面板" : "展开调试面板"}
+          title={expanded ? "收起调试面板" : "展开调试面板"}
+          onClick={() => onExpandedChange(!expanded)}
         >
-          <path d={expanded ? "M9 6l6 6-6 6" : "M15 6l-6 6 6 6"} />
-        </svg>
-        <span className='apiDebug__railText'>{expanded ? "收起调试" : "展开调试"}</span>
-      </button>
+          <svg
+            width='16'
+            height='16'
+            viewBox='0 0 24 24'
+            fill='none'
+            stroke='currentColor'
+            strokeWidth='2.2'
+            strokeLinecap='round'
+            strokeLinejoin='round'
+          >
+            <path d={expanded ? "M9 6l6 6-6 6" : "M15 6l-6 6 6 6"} />
+          </svg>
+          <span className='apiDebug__railText'>{expanded ? "收起调试" : "展开调试"}</span>
+        </button>
+      ) : null}
       <aside
         className={`apiDebug ${expanded ? "apiDebug--open" : "apiDebug--closed"}`}
         style={expanded ? { width, transition: resizing ? "none" : undefined } : undefined}

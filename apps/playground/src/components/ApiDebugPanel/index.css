@@ -15,6 +15,10 @@
   height: 100%;
 }
 
+.apiDebug__shell--hidden {
+  display: none;
+}
+
 .apiDebug__resizer {
   flex: 0 0 6px;
   cursor: col-resize;

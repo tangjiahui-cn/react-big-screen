@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
-import { Button, Select, Space } from "antd";
+import { Button, Select, Space, Tooltip } from "antd";
 import { EXAMPLE, RbsEngine } from "@rbs-ai/editor";
 import { AiAssistant } from "@rbs-ai/ai-assistant";
 import type { AssistantTaskLog, AssistantViewState } from "@rbs-ai/ai-assistant";
@@ -12,6 +12,12 @@ type ExampleKey = keyof typeof EXAMPLE;
 const EXAMPLES: { value: ExampleKey; label: string }[] = [
   { value: "classic", label: "经典大屏" },
   { value: "multiple_components_interactive", label: "多组件联动" },
+];
+
+/** 编辑/预览模式选项 */
+const MODE_OPTIONS: { value: Mode; label: string }[] = [
+  { value: "edit", label: "编辑" },
+  { value: "preview", label: "预览" },
 ];
 
 const SAVED_JSON_KEY = "json";
@@ -107,7 +113,27 @@ function writeAssistantState(state: AssistantViewState): void {
 }
 
 const DEBUG_FLAG = "debug";
+const DEBUG_EXPANDED_KEY = "rbs.playground.apiDebug.expanded";
 const PREVIEW_WINDOW_NAME = "rbs-playground-preview";
+
+/** 读取调试面板展开状态 */
+function readDebugExpanded(): boolean {
+  try {
+    const value = window.localStorage.getItem(DEBUG_EXPANDED_KEY);
+    return value === null ? true : value === "1";
+  } catch {
+    return true;
+  }
+}
+
+/** 保存调试面板展开状态 */
+function writeDebugExpanded(expanded: boolean): void {
+  try {
+    window.localStorage.setItem(DEBUG_EXPANDED_KEY, expanded ? "1" : "0");
+  } catch {
+    // 本地存储不可用时忽略
+  }
+}
 
 /** 在新窗口打开预览页 */
 function openPreviewPage(): void {
@@ -140,6 +166,7 @@ export default function App() {
   const [mode, setMode] = useState<Mode>("edit");
   const [exampleKey, setExampleKey] = useState<ExampleKey>(() => readSavedExample() ?? "classic");
   const [mounted, setMounted] = useState(false);
+  const [debugExpanded, setDebugExpanded] = useState(readDebugExpanded);
   const [initialJSON] = useState<JsonType>(() => readSavedJSON() ?? EXAMPLE[exampleKey]);
   const jsonRef = useRef<JsonType>(initialJSON);
   const hostRef = useRef<HTMLDivElement>(null);
@@ -172,6 +199,10 @@ export default function App() {
       }
     };
   }, []);
+
+  useEffect(() => {
+    writeDebugExpanded(debugExpanded);
+  }, [debugExpanded]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -268,22 +299,45 @@ export default function App() {
               style={{ width: 180 }}
               value={exampleKey}
               options={EXAMPLES}
+              dropdownClassName='playground__selectDropdown'
               onChange={(value) => switchExample(value as ExampleKey)}
             />
-            <Button
-              size='small'
-              type={mode === "edit" ? "primary" : "default"}
-              onClick={() => switchMode("edit")}
+            <div
+              className={`playground__modeSwitch${mode === "preview" ? " is-preview" : ""}`}
+              role='group'
+              aria-label='编辑或预览'
             >
-              编辑
-            </Button>
-            <Button
-              size='small'
-              type={mode === "preview" ? "primary" : "default"}
-              onClick={() => switchMode("preview")}
-            >
-              预览
-            </Button>
+              <span className='playground__modeThumb' aria-hidden='true' />
+              {MODE_OPTIONS.map((item) => (
+                <button
+                  key={item.value}
+                  type='button'
+                  className={`playground__modeItem${mode === item.value ? " is-active" : ""}`}
+                  aria-pressed={mode === item.value}
+                  onClick={() => switchMode(item.value)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            {ApiDebugPanel ? <span className='playground__divider' /> : null}
+            {ApiDebugPanel ? (
+              <Tooltip title={debugExpanded ? "关闭调试" : "打开调试"}>
+                <Button
+                  type='text'
+                  className={`playground__debugToggle${debugExpanded ? " is-active" : ""}`}
+                  aria-label={debugExpanded ? "关闭调试" : "打开调试"}
+                  aria-pressed={debugExpanded}
+                  onClick={() => setDebugExpanded((prev) => !prev)}
+                >
+                  <svg viewBox='0 0 24 24' aria-hidden='true'>
+                    <rect x='3' y='5' width='18' height='14' rx='2' />
+                    <path d='M7 9l3 3-3 3' />
+                    <path d='M12 15h5' />
+                  </svg>
+                </Button>
+              </Tooltip>
+            ) : null}
           </Space>
         </header>
       )}
@@ -293,7 +347,15 @@ export default function App() {
         </div>
         {ApiDebugPanel ? (
           <Suspense fallback={<div className='playground__debugFallback'>加载调试面板…</div>}>
-            <ApiDebugPanel getApi={() => engineRef.current?.api} mode={mode} ready={mounted} />
+            <ApiDebugPanel
+              getApi={() => engineRef.current?.api}
+              mode={mode}
+              ready={mounted}
+              expanded={debugExpanded}
+              onExpandedChange={setDebugExpanded}
+              showRail={!import.meta.env.DEV}
+              hidden={mode === "preview"}
+            />
           </Suspense>
         ) : null}
       </div>
