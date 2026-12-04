@@ -6,6 +6,7 @@ import { ChevronIcon } from "./icons/ChevronIcon";
 import { CollapseIcon } from "./icons/CollapseIcon";
 import { SwitchIcon } from "./icons/SwitchIcon";
 import { SendIcon } from "./icons/SendIcon";
+import { ChatPlusIcon } from "./icons/ChatPlusIcon";
 import type {
   AssistantChatRect,
   AssistantMode,
@@ -39,6 +40,8 @@ export interface AiAssistantProps {
   onViewStateChange?: (state: AssistantViewState) => void;
   /** 任务日志 */
   taskLog?: AssistantTaskLog;
+  /** 新建对话回调 */
+  onNewConversation?: () => void;
 }
 
 type AssistantStyle = CSSProperties & {
@@ -69,10 +72,15 @@ export function AiAssistant(props: AiAssistantProps) {
     props.defaultViewState?.taskPanelHeight ?? TASK_PANEL_DEFAULT_HEIGHT,
   );
   const [taskResizing, setTaskResizing] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const fabRef = useRef<HTMLButtonElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const suggestionsRef = useRef<HTMLDivElement>(null);
+  const newChatRef = useRef<HTMLDivElement>(null);
+  const newChatButtonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuItemRef = useRef<HTMLButtonElement>(null);
   const morphingTimerRef = useRef<number | null>(null);
   const onViewStateChangeRef = useRef(props.onViewStateChange);
   const initializedViewStateRef = useRef(false);
@@ -252,6 +260,46 @@ export function AiAssistant(props: AiAssistantProps) {
     textareaRef.current?.focus({ preventScroll: true });
   }, []);
 
+  /** 切换新建对话菜单 */
+  const toggleMenu = useCallback(() => {
+    setMenuOpen((prev) => !prev);
+  }, []);
+
+  /** 开始新对话 */
+  const handleNewConversation = useCallback(() => {
+    setMenuOpen(false);
+    setInput("");
+    props.onNewConversation?.();
+    window.requestAnimationFrame(() => textareaRef.current?.focus({ preventScroll: true }));
+  }, [props.onNewConversation]);
+
+  useEffect(() => {
+    if (!open || vertical) setMenuOpen(false);
+  }, [open, vertical]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    menuItemRef.current?.focus({ preventScroll: true });
+
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (menuRef.current?.contains(target) || newChatRef.current?.contains(target)) return;
+      setMenuOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      newChatButtonRef.current?.focus({ preventScroll: true });
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
+
   /** 滚动推荐提问 */
   const scrollSuggestions = useCallback(() => {
     const el = suggestionsRef.current;
@@ -360,6 +408,7 @@ export function AiAssistant(props: AiAssistantProps) {
     dragging ? "is-dragging" : "",
     resizing ? "is-resizing" : "",
     taskResizing ? "is-task-resizing" : "",
+    menuOpen ? "is-menu-open" : "",
     props.className ?? "",
   ]
     .filter(Boolean)
@@ -489,9 +538,31 @@ export function AiAssistant(props: AiAssistantProps) {
             />
             <div className='rbs-ai-bar'>
               {!vertical ? (
+                <div
+                  ref={newChatRef}
+                  className={`rbs-ai-new-chat-wrap${menuOpen ? " is-open" : ""}`}
+                >
+                  <button
+                    ref={newChatButtonRef}
+                    className='rbs-ai-new-chat'
+                    type='button'
+                    aria-label='创建新对话'
+                    aria-haspopup='menu'
+                    aria-expanded={menuOpen}
+                    onClick={toggleMenu}
+                  >
+                    <svg className='rbs-ai-icon' viewBox='0 0 24 24' aria-hidden='true'>
+                      <path d='M12 5v14M5 12h14' />
+                    </svg>
+                  </button>
+                  <span className='rbs-ai-tooltip' role='tooltip'>
+                    创建新对话
+                  </span>
+                </div>
+              ) : null}
+              {!vertical ? (
                 <div className='rbs-ai-prompts'>
                   <div className='rbs-ai-prompts-left'>
-                    <span className='rbs-ai-prompts-label'>✦ 试试这样问</span>
                     <div ref={suggestionsRef} className='rbs-ai-prompts-scroll'>
                       {SUGGESTIONS.map((prompt) => (
                         <button
@@ -517,16 +588,42 @@ export function AiAssistant(props: AiAssistantProps) {
               ) : null}
               <div className='rbs-ai-bar-right'>
                 {!vertical ? actions : null}
-                <span className='rbs-ai-hint'>Enter 发送</span>
-                <button className='rbs-ai-send' type='button' aria-label='发送'>
-                  <SendIcon />
-                </button>
+                {vertical ? <span className='rbs-ai-hint'>Enter 发送</span> : null}
+                <span className='rbs-ai-send-wrap'>
+                  <button className='rbs-ai-send' type='button' aria-label='发送消息'>
+                    <SendIcon />
+                  </button>
+                  <span className='rbs-ai-tooltip rbs-ai-tooltip-right' role='tooltip'>
+                    发送消息
+                  </span>
+                </span>
               </div>
             </div>
           </div>
         </div>
         {vertical ? <ResizeHandles activeDir={activeDir} onResizeStart={onResizeStart} /> : null}
       </section>
+      {open && !vertical ? (
+        <div
+          ref={menuRef}
+          className={`rbs-ai-menu${menuOpen ? " is-open" : ""}`}
+          role='menu'
+          aria-label='对话操作'
+        >
+          <button
+            ref={menuItemRef}
+            className='rbs-ai-menu-item'
+            type='button'
+            role='menuitem'
+            onClick={handleNewConversation}
+          >
+            <ChatPlusIcon />
+            <span className='rbs-ai-menu-item-label'>创建新对话</span>
+            <span className='rbs-ai-menu-item-en'>new chat</span>
+            <span className='rbs-ai-menu-item-hint'>开始一个全新的对话</span>
+          </button>
+        </div>
+      ) : null}
       <button
         ref={fabRef}
         className='rbs-ai-fab'

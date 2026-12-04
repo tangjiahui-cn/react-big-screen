@@ -24,7 +24,7 @@ export function ChatEmpty(props: ChatEmptyProps) {
       <h3>开始和 AI 一起搭大屏</h3>
       <p>描述你想搭建的大屏，AI 会帮你生成组件和布局</p>
       <div className='rbs-ai-suggestions'>
-        <div className='rbs-ai-suggestions-label'>试试这样问</div>
+        <div className='rbs-ai-suggestions-label'>为你推荐</div>
         {SUGGESTIONS.map((prompt) => (
           <button
             key={prompt}
