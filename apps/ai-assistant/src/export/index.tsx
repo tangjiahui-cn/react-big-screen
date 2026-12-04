@@ -3,7 +3,7 @@ import { AiAssistant } from "../ui/AiAssistant";
 
 export { AiAssistant } from "../ui/AiAssistant";
 export type { AiAssistantProps } from "../ui/AiAssistant";
-export type { AssistantViewState } from "../ui/types";
+export type { AssistantTaskLog, AssistantTaskStatus, AssistantViewState } from "../ui/types";
 
 /** 挂载 AI 助手，返回销毁方法 */
 export function mountAssistant(el: HTMLElement): { destroy: () => void } {

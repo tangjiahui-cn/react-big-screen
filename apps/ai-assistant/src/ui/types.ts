@@ -1,6 +1,23 @@
 /** 助手形态 */
 export type AssistantMode = "closed" | "horizontal" | "vertical";
 
+/** 任务状态 */
+export type AssistantTaskStatus = "running" | "done" | "failed";
+
+/** 任务日志 */
+export interface AssistantTaskLog {
+  /** 最新记录 */
+  text: string;
+  /** 任务状态 */
+  status: AssistantTaskStatus;
+  /** 当前步骤 */
+  step?: number;
+  /** 总步骤 */
+  total?: number;
+  /** 已用时间 */
+  elapsed?: string;
+}
+
 /** 竖向聊天框的位置与尺寸 */
 export interface AssistantChatRect {
   left: number;
@@ -17,6 +34,10 @@ export interface AssistantViewState {
   vertical: boolean;
   /** 竖向聊天框位置与尺寸 */
   chat: AssistantChatRect | null;
+  /** 任务面板是否展开 */
+  taskExpanded?: boolean;
+  /** 任务面板高度 */
+  taskPanelHeight?: number;
 }
 
 /** 缩放方向 */

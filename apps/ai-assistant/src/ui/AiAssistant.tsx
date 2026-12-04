@@ -2,12 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { ChatEmpty } from "./ChatEmpty";
 import { ResizeHandles } from "./ResizeHandles";
+import { ChevronIcon } from "./icons/ChevronIcon";
 import { CollapseIcon } from "./icons/CollapseIcon";
 import { SwitchIcon } from "./icons/SwitchIcon";
 import { SendIcon } from "./icons/SendIcon";
 import type {
   AssistantChatRect,
   AssistantMode,
+  AssistantTaskLog,
   AssistantViewState,
   ResizeDirection,
 } from "./types";
@@ -17,6 +19,14 @@ const VERTICAL_WIDTH = 420;
 const VERTICAL_HEIGHT = 520;
 const MIN_SIZE = 320;
 const EDGE = 12;
+/** 横向输入条高度 */
+const BAR_HEIGHT = 105;
+/** 任务日志行可见高度 */
+const TASK_ROW_VISIBLE = 32;
+/** 任务面板最小高度 */
+const TASK_PANEL_MIN_HEIGHT = 160;
+/** 任务面板默认高度 */
+const TASK_PANEL_DEFAULT_HEIGHT = 350;
 const SUGGESTIONS = ["生成销售监控大屏", "改成深色科技风", "添加中国地图", "把图表换成柱状图"];
 
 /** AI 助手空壳入参 */
@@ -27,6 +37,8 @@ export interface AiAssistantProps {
   defaultViewState?: AssistantViewState;
   /** 视图状态变化回调 */
   onViewStateChange?: (state: AssistantViewState) => void;
+  /** 任务日志 */
+  taskLog?: AssistantTaskLog;
 }
 
 type AssistantStyle = CSSProperties & {
@@ -35,6 +47,7 @@ type AssistantStyle = CSSProperties & {
   "--rbs-ai-chat-top"?: string;
   "--rbs-ai-chat-width"?: string;
   "--rbs-ai-chat-height"?: string;
+  "--rbs-ai-task-height": string;
 };
 
 /**
@@ -51,6 +64,11 @@ export function AiAssistant(props: AiAssistantProps) {
   const [dragging, setDragging] = useState(false);
   const [resizing, setResizing] = useState(false);
   const [activeDir, setActiveDir] = useState<ResizeDirection | null>(null);
+  const [taskExpanded, setTaskExpanded] = useState(!!props.defaultViewState?.taskExpanded);
+  const [taskPanelHeight, setTaskPanelHeight] = useState(
+    props.defaultViewState?.taskPanelHeight ?? TASK_PANEL_DEFAULT_HEIGHT,
+  );
+  const [taskResizing, setTaskResizing] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const fabRef = useRef<HTMLButtonElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -78,6 +96,13 @@ export function AiAssistant(props: AiAssistantProps) {
     };
   }, []);
 
+  /** 限制任务面板高度 */
+  const clampTaskPanelHeight = useCallback((next: number): number => {
+    const rootHeight = rootRef.current?.clientHeight ?? window.innerHeight;
+    const maxHeight = Math.max(TASK_PANEL_MIN_HEIGHT, rootHeight - (EDGE + BAR_HEIGHT) - 24);
+    return Math.round(Math.max(TASK_PANEL_MIN_HEIGHT, Math.min(next, maxHeight)));
+  }, []);
+
   const initChat = useCallback((): AssistantChatRect => {
     const rect = rootRef.current?.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
@@ -99,7 +124,8 @@ export function AiAssistant(props: AiAssistantProps) {
     if (!root) return;
     setOpenWidth(Math.max(0, root.clientWidth - EDGE * 2));
     setChat((prev) => (prev ? clampChat(prev) : prev));
-  }, [clampChat]);
+    setTaskPanelHeight((prev) => clampTaskPanelHeight(prev));
+  }, [clampChat, clampTaskPanelHeight]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -127,8 +153,8 @@ export function AiAssistant(props: AiAssistantProps) {
   }, [clampChat, initChat, props.defaultViewState]);
 
   useEffect(() => {
-    onViewStateChangeRef.current?.({ open, vertical, chat });
-  }, [open, vertical, chat]);
+    onViewStateChangeRef.current?.({ open, vertical, chat, taskExpanded, taskPanelHeight });
+  }, [open, vertical, chat, taskExpanded, taskPanelHeight]);
 
   useEffect(() => {
     if (!open) return;
@@ -193,6 +219,33 @@ export function AiAssistant(props: AiAssistantProps) {
       setVertical(true);
     });
   }, [vertical, initChat, withSwitching]);
+
+  /** 切换任务面板 */
+  const toggleTaskPanel = useCallback(() => {
+    setTaskExpanded((prev) => !prev);
+  }, []);
+
+  /** 开始拖拽调整任务面板高度 */
+  const onTaskResizeStart = (event: ReactPointerEvent<HTMLElement>) => {
+    if (!taskExpanded) return;
+    event.preventDefault();
+    const startY = event.clientY;
+    const startHeight = taskPanelHeight;
+    setTaskResizing(true);
+
+    const onMove = (moveEvent: PointerEvent) => {
+      setTaskPanelHeight(clampTaskPanelHeight(startHeight + startY - moveEvent.clientY));
+    };
+
+    const onUp = () => {
+      setTaskResizing(false);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  };
 
   const pickPrompt = useCallback((prompt: string) => {
     setInput(prompt);
@@ -306,6 +359,7 @@ export function AiAssistant(props: AiAssistantProps) {
     morphing ? "is-morphing" : "",
     dragging ? "is-dragging" : "",
     resizing ? "is-resizing" : "",
+    taskResizing ? "is-task-resizing" : "",
     props.className ?? "",
   ]
     .filter(Boolean)
@@ -313,6 +367,7 @@ export function AiAssistant(props: AiAssistantProps) {
 
   const style: AssistantStyle = {
     "--rbs-ai-open-width": `${openWidth}px`,
+    "--rbs-ai-task-height": taskExpanded ? `${taskPanelHeight}px` : `${TASK_ROW_VISIBLE}px`,
     ...(chat
       ? {
           "--rbs-ai-chat-left": `${chat.left}px`,
@@ -322,6 +377,17 @@ export function AiAssistant(props: AiAssistantProps) {
         }
       : {}),
   };
+
+  const taskLog = props.taskLog;
+  const showTask = open && !vertical && !morphing && !!taskLog;
+  const taskMeta = taskLog
+    ? [
+        typeof taskLog.step === "number" && typeof taskLog.total === "number"
+          ? `步骤 ${taskLog.step}/${taskLog.total}`
+          : "",
+        taskLog.elapsed ?? "",
+      ].filter(Boolean)
+    : [];
 
   const actions = (
     <div className='rbs-ai-actions'>
@@ -348,6 +414,52 @@ export function AiAssistant(props: AiAssistantProps) {
 
   return (
     <div ref={rootRef} className={className} style={style} data-mode={mode}>
+      {showTask && taskLog ? (
+        <div className={`rbs-ai-task${taskExpanded ? " is-expanded" : ""}`}>
+          <button
+            className='rbs-ai-task-head'
+            type='button'
+            aria-expanded={taskExpanded}
+            aria-label={taskExpanded ? "收起任务详情" : "查看完整对话"}
+            onClick={toggleTaskPanel}
+          >
+            <span
+              className='rbs-ai-task-handle'
+              role='separator'
+              aria-orientation='horizontal'
+              aria-label='拖拽调整任务面板高度'
+              onPointerDown={onTaskResizeStart}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <span className='rbs-ai-task-handle-bar' />
+            </span>
+            <span className='rbs-ai-task-status' aria-hidden='true'>
+              {taskLog.status === "running" ? (
+                <span className='rbs-ai-task-spinner' />
+              ) : taskLog.status === "failed" ? (
+                <span className='rbs-ai-task-failed'>!</span>
+              ) : (
+                <span className='rbs-ai-task-done'>
+                  <svg viewBox='0 0 24 24' aria-hidden='true'>
+                    <path d='M4 12l6 6L20 6' />
+                  </svg>
+                </span>
+              )}
+            </span>
+            <span className='rbs-ai-task-text'>{taskLog.text}</span>
+            {taskMeta.map((item, index) => (
+              <span key={item} className='rbs-ai-task-meta'>
+                {index > 0 ? <span className='rbs-ai-task-sep'>·</span> : null}
+                {item}
+              </span>
+            ))}
+            <span className='rbs-ai-task-arrow' aria-hidden='true'>
+              <ChevronIcon />
+            </span>
+          </button>
+          <div className='rbs-ai-task-body' />
+        </div>
+      ) : null}
       <section className='rbs-ai-panel' aria-label='AI 助手' aria-hidden={!open}>
         <div className='rbs-ai-content'>
           {vertical ? actions : null}

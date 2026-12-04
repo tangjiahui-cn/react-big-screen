@@ -18,6 +18,8 @@
   --rbs-ai-panel: #ffffff;
   --rbs-ai-body: #fafbfc;
   --rbs-ai-shadow: 0 24px 60px rgba(11, 27, 54, 0.22), 0 4px 12px rgba(11, 27, 54, 0.08);
+  --rbs-ai-bar-height: 105px;
+  --rbs-ai-task-visible: 32px;
 }
 
 .rbs-ai-root *,
@@ -61,7 +63,7 @@
 
 .rbs-ai-root.is-open .rbs-ai-panel {
   width: var(--rbs-ai-open-width, 976px);
-  height: 105px;
+  height: var(--rbs-ai-bar-height);
   border-radius: 20px;
   pointer-events: auto;
   box-shadow: var(--rbs-ai-shadow);
@@ -69,6 +71,10 @@
 
 .rbs-ai-root.is-open:not(.is-morphing) .rbs-ai-panel {
   transition: border-radius 0.36s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.24s ease;
+}
+
+.rbs-ai-root.is-open:not(.is-vertical) .rbs-ai-panel {
+  box-shadow: var(--rbs-ai-shadow), 0 -10px 26px rgba(11, 27, 54, 0.12);
 }
 
 .rbs-ai-root.is-open.is-vertical .rbs-ai-panel {
@@ -676,6 +682,203 @@
   opacity: 1;
 }
 
+.rbs-ai-task {
+  position: absolute;
+  right: 24px;
+  bottom: calc(var(--rbs-ai-bar-height) - 6px);
+  z-index: 1;
+  width: calc(var(--rbs-ai-open-width) - 24px);
+  height: calc(var(--rbs-ai-task-height) + 18px);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e5e8ee;
+  border-radius: 16px;
+  background: var(--rbs-ai-panel);
+  color: var(--rbs-ai-text);
+  box-shadow: 0 -10px 26px rgba(11, 27, 54, 0.1);
+  pointer-events: auto;
+  overflow: hidden;
+  transition: height 0.28s ease;
+}
+
+.rbs-ai-root.is-task-resizing .rbs-ai-task {
+  transition: none;
+}
+
+.rbs-ai-task-head {
+  --rbs-ai-task-bg: #ffffff;
+  position: relative;
+  flex: none;
+  width: 100%;
+  height: var(--rbs-ai-task-visible);
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 15px 15px 0 0;
+  background: var(--rbs-ai-task-bg);
+  color: var(--rbs-ai-text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.rbs-ai-task-head:focus-visible {
+  outline: 2px solid rgba(9, 109, 217, 0.4);
+  outline-offset: -2px;
+}
+
+.rbs-ai-task-body {
+  flex: 1;
+  min-height: 0;
+}
+
+.rbs-ai-task-status {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rbs-ai-task-spinner {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--rbs-ai-primary) 0 70%, #dbe7f6 70% 100%);
+  animation: rbs-ai-task-spin 0.9s linear infinite;
+}
+
+@keyframes rbs-ai-task-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.rbs-ai-task-spinner::after {
+  content: "";
+  position: absolute;
+  inset: 2.5px;
+  border-radius: 50%;
+  background: var(--rbs-ai-task-bg);
+}
+
+.rbs-ai-task-done {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--rbs-ai-primary);
+}
+
+.rbs-ai-task-done svg {
+  width: 8px;
+  height: 8px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rbs-ai-task-failed {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #d4380d;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.rbs-ai-task-text {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.rbs-ai-task-meta {
+  flex: none;
+  font-size: 11px;
+  line-height: 20px;
+  color: var(--rbs-ai-text-3);
+  white-space: nowrap;
+}
+
+.rbs-ai-task-sep {
+  margin: 0 2px;
+  color: #d9dde3;
+}
+
+.rbs-ai-task-arrow {
+  flex: none;
+  margin-left: auto;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--rbs-ai-text-2);
+  transition: transform 0.2s ease;
+}
+
+.rbs-ai-task-arrow .rbs-ai-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.rbs-ai-task.is-expanded .rbs-ai-task-arrow {
+  transform: rotate(180deg);
+}
+
+.rbs-ai-task-handle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: 8px;
+  padding-top: 2px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  cursor: ns-resize;
+  touch-action: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.rbs-ai-task.is-expanded .rbs-ai-task-handle {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.rbs-ai-task-handle-bar {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: #e3e7ee;
+  transition: background 0.18s ease;
+}
+
+.rbs-ai-task-handle:hover .rbs-ai-task-handle-bar {
+  background: #c8d0da;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rbs-ai-panel,
   .rbs-ai-content,
@@ -684,7 +887,16 @@
   .rbs-ai-suggestion,
   .rbs-ai-input,
   .rbs-ai-send,
+  .rbs-ai-task,
+  .rbs-ai-task-head,
+  .rbs-ai-task-arrow,
+  .rbs-ai-task-handle,
+  .rbs-ai-task-handle-bar,
   .rbs-ai-rz::after {
     transition: none;
+  }
+
+  .rbs-ai-task-spinner {
+    animation: none;
   }
 }
