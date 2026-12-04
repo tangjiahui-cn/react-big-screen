@@ -1,7 +1,8 @@
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { Button, Select, Space } from "antd";
 import { EXAMPLE, RbsEngine } from "@rbs-ai/editor";
 import { AiAssistant } from "@rbs-ai/ai-assistant";
+import type { AssistantViewState } from "@rbs-ai/ai-assistant";
 import type { JsonType } from "@rbs-ai/editor";
 import { savePreviewJSON } from "./PreviewPage";
 
@@ -15,6 +16,7 @@ const EXAMPLES: { value: ExampleKey; label: string }[] = [
 
 const SAVED_JSON_KEY = "json";
 const EXAMPLE_STORAGE_KEY = "rbs.playground.example";
+const ASSISTANT_STATE_KEY = "rbs.playground.assistant";
 
 /** 读取编辑器保存的大屏 JSON */
 function readSavedJSON(): JsonType | undefined {
@@ -51,6 +53,40 @@ function writeSavedExample(key: ExampleKey): void {
 function clearSavedJSON(): void {
   try {
     window.localStorage.removeItem(SAVED_JSON_KEY);
+  } catch {
+    // 本地存储不可用时忽略
+  }
+}
+
+/** 读取 AI 助手视图状态 */
+function readAssistantState(): AssistantViewState | undefined {
+  try {
+    const text = window.localStorage.getItem(ASSISTANT_STATE_KEY);
+    if (!text) return undefined;
+    const value = JSON.parse(text);
+    if (!value || typeof value !== "object") return undefined;
+    if (typeof value.open !== "boolean" || typeof value.vertical !== "boolean") return undefined;
+    const chat = value.chat;
+    const validChat =
+      chat &&
+      typeof chat === "object" &&
+      ["left", "top", "width", "height"].every((key) => typeof chat[key] === "number");
+    return {
+      open: value.open,
+      vertical: value.vertical,
+      chat: validChat
+        ? { left: chat.left, top: chat.top, width: chat.width, height: chat.height }
+        : null,
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+/** 保存 AI 助手视图状态 */
+function writeAssistantState(state: AssistantViewState): void {
+  try {
+    window.localStorage.setItem(ASSISTANT_STATE_KEY, JSON.stringify(state));
   } catch {
     // 本地存储不可用时忽略
   }
@@ -95,6 +131,33 @@ export default function App() {
   const hostRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<RbsEngine | null>(null);
   const destroyPromiseRef = useRef<Promise<void>>(Promise.resolve());
+  const [initialAssistantState] = useState<AssistantViewState | undefined>(() =>
+    readAssistantState(),
+  );
+  const assistantStateRef = useRef<AssistantViewState | undefined>(initialAssistantState);
+  const assistantSaveTimerRef = useRef<number | null>(null);
+
+  const handleAssistantStateChange = useCallback((state: AssistantViewState) => {
+    assistantStateRef.current = state;
+    if (assistantSaveTimerRef.current) {
+      window.clearTimeout(assistantSaveTimerRef.current);
+    }
+    assistantSaveTimerRef.current = window.setTimeout(() => {
+      assistantSaveTimerRef.current = null;
+      writeAssistantState(state);
+    }, 200);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (assistantSaveTimerRef.current) {
+        window.clearTimeout(assistantSaveTimerRef.current);
+        if (assistantStateRef.current) {
+          writeAssistantState(assistantStateRef.current);
+        }
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -109,7 +172,14 @@ export default function App() {
       await destroyPromiseRef.current;
       if (cancelled) return;
 
-      engine = new RbsEngine({ pageCanvasOverlay: <AiAssistant /> });
+      engine = new RbsEngine({
+        pageCanvasOverlay: (
+          <AiAssistant
+            defaultViewState={assistantStateRef.current}
+            onViewStateChange={handleAssistantStateChange}
+          />
+        ),
+      });
       engineRef.current = engine;
 
       if (mode === "preview") {
@@ -138,7 +208,7 @@ export default function App() {
       engineRef.current = null;
       destroyPromiseRef.current = engine.destroy();
     };
-  }, [mode, exampleKey]);
+  }, [mode, exampleKey, handleAssistantStateChange]);
 
   async function stopEngine() {
     const engine = engineRef.current;

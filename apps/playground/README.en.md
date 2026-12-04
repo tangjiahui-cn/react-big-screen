@@ -39,4 +39,4 @@ pnpm build:lib
 pnpm --filter @rbs-ai/playground dev
 ```
 
-The AI assistant is a shell demo mounted through the editor's `pageCanvasOverlay` slot inside the canvas panel and shown only in edit mode: it can expand, switch, drag, and resize, but it does not send messages, read or write conversation state, or modify the screen.
+The AI assistant is a shell demo mounted through the editor's `pageCanvasOverlay` slot inside the canvas panel and shown only in edit mode: it can expand, switch, drag, and resize, but it does not send messages, read or write conversation state, or modify the screen. Its open form and vertical chat rect are saved locally and restored after a refresh.

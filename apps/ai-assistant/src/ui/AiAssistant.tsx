@@ -5,7 +5,12 @@ import { ResizeHandles } from "./ResizeHandles";
 import { CollapseIcon } from "./icons/CollapseIcon";
 import { RectIcon } from "./icons/RectIcon";
 import { SendIcon } from "./icons/SendIcon";
-import type { AssistantChatRect, AssistantMode, ResizeDirection } from "./types";
+import type {
+  AssistantChatRect,
+  AssistantMode,
+  AssistantViewState,
+  ResizeDirection,
+} from "./types";
 import "./styles.css";
 
 const VERTICAL_WIDTH = 420;
@@ -17,6 +22,10 @@ const EDGE = 12;
 export interface AiAssistantProps {
   /** 附加类名 */
   className?: string;
+  /** 初始视图状态 */
+  defaultViewState?: AssistantViewState;
+  /** 视图状态变化回调 */
+  onViewStateChange?: (state: AssistantViewState) => void;
 }
 
 type AssistantStyle = CSSProperties & {
@@ -31,9 +40,9 @@ type AssistantStyle = CSSProperties & {
  * AI 助手空壳
  */
 export function AiAssistant(props: AiAssistantProps) {
-  const [open, setOpen] = useState(false);
-  const [vertical, setVertical] = useState(false);
-  const [chat, setChat] = useState<AssistantChatRect | null>(null);
+  const [open, setOpen] = useState(!!props.defaultViewState?.open);
+  const [vertical, setVertical] = useState(!!props.defaultViewState?.vertical);
+  const [chat, setChat] = useState<AssistantChatRect | null>(props.defaultViewState?.chat ?? null);
   const [input, setInput] = useState("");
   const [openWidth, setOpenWidth] = useState(0);
   const [switching, setSwitching] = useState(false);
@@ -45,6 +54,10 @@ export function AiAssistant(props: AiAssistantProps) {
   const fabRef = useRef<HTMLButtonElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const morphingTimerRef = useRef<number | null>(null);
+  const onViewStateChangeRef = useRef(props.onViewStateChange);
+  const initializedViewStateRef = useRef(false);
+
+  onViewStateChangeRef.current = props.onViewStateChange;
 
   const mode: AssistantMode = open ? (vertical ? "vertical" : "horizontal") : "closed";
 
@@ -98,6 +111,22 @@ export function AiAssistant(props: AiAssistantProps) {
       window.removeEventListener("resize", syncWidth);
     };
   }, [syncWidth]);
+
+  useEffect(() => {
+    if (initializedViewStateRef.current) return;
+    initializedViewStateRef.current = true;
+    const viewState = props.defaultViewState;
+    if (!viewState) return;
+    if (viewState.chat) {
+      setChat(clampChat(viewState.chat));
+    } else if (viewState.open && viewState.vertical) {
+      initChat();
+    }
+  }, [clampChat, initChat, props.defaultViewState]);
+
+  useEffect(() => {
+    onViewStateChangeRef.current?.({ open, vertical, chat });
+  }, [open, vertical, chat]);
 
   useEffect(() => {
     if (!open) return;

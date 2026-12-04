@@ -197,8 +197,8 @@
 }
 
 .rbs-ai-icon-btn .rbs-ai-icon {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 
 .rbs-ai-icon-btn .rbs-ai-rect {
@@ -367,7 +367,7 @@
   resize: none;
   background: transparent;
   color: var(--rbs-ai-text);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.55;
 }
 

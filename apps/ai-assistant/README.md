@@ -61,6 +61,17 @@ const assistant = mountAssistant(document.getElementById("host")!);
 assistant.destroy();
 ```
 
+宿主可自行持久化助手的展开形态与竖向聊天框位置：
+
+```tsx
+<AiAssistant
+  defaultViewState={savedState}
+  onViewStateChange={saveState}
+/>
+```
+
+SDK 本身不读写浏览器存储。
+
 宿主父容器必须是 `position: relative`；横向输入条的宽度读取该父容器，竖向聊天框使用 `fixed` 定位。
 
 ## 约束

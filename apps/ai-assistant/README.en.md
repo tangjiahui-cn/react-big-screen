@@ -61,6 +61,17 @@ const assistant = mountAssistant(document.getElementById("host")!);
 assistant.destroy();
 ```
 
+The host can persist the assistant's open form and vertical chat rect:
+
+```tsx
+<AiAssistant
+  defaultViewState={savedState}
+  onViewStateChange={saveState}
+/>
+```
+
+The SDK itself does not read or write browser storage.
+
 The host parent must be `position: relative`; the horizontal bar reads that parent's width, and the vertical chat box uses `fixed` positioning.
 
 ## Constraints
