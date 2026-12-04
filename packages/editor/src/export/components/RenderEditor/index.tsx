@@ -17,12 +17,14 @@ export interface RbsEditorProps extends RbsEditorHeaderProps {
   engine: Engine;
   /** 页面底部 */
   pageFooter?: React.FC | React.ReactNode;
+  /** 画布面板级浮层 */
+  pageCanvasOverlay?: React.FC | React.ReactNode;
   /** json加载完成回调 */
   onJSONLoad?: () => void;
 }
 
 export default function (props: RbsEditorProps) {
-  const { engine, json, pageFooter: PageFooter } = props;
+  const { engine, json, pageFooter: PageFooter, pageCanvasOverlay: PageCanvasOverlay } = props;
 
   // 注册快捷键
   useGlobalShortCutKeys();
@@ -58,6 +60,22 @@ export default function (props: RbsEditorProps) {
           </div>
           <div className={styles.page_body_main} id={"rbs-editor"}>
             <Editor />
+            {PageCanvasOverlay ? (
+              <div className={styles.page_body_main_overlay}>
+                <ErrorBoundary
+                  fallback={null}
+                  onError={(error) => {
+                    console.error("[RBS] canvas overlay render error:", error);
+                  }}
+                >
+                  {typeof PageCanvasOverlay === "function" ? (
+                    <PageCanvasOverlay />
+                  ) : (
+                    PageCanvasOverlay
+                  )}
+                </ErrorBoundary>
+              </div>
+            ) : null}
           </div>
           <div className={styles.page_body_right} id={"rbs-attributes"}>
             <Attributes />

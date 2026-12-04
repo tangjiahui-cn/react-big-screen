@@ -38,6 +38,18 @@ export default function Screen() {
 
 Call `enablePreview()` before importing JSON to switch to the read-only preview mode.
 
+## Canvas Overlay Slot
+
+`new RbsEngine({ pageCanvasOverlay })` mounts host UI in the canvas panel, such as an AI assistant entry or a floating toolbar. The overlay renders only in edit mode; it does not appear in preview, is not written to JSON, and does not scale or pan with the canvas.
+
+```tsx
+const engine = new RbsEngine({
+  pageCanvasOverlay: <MyOverlay />,
+});
+```
+
+The overlay covers the canvas panel and does not receive pointer events by default; interactive content must set `pointer-events: auto` itself. It is passed when the engine is created and cannot be replaced after mounting.
+
 ## Screen State API
 
 After `mount` and `importJSON`, read and write the current screen state through `engine.api`. Calls are rejected before mounting or after destroy, and writes are rejected in preview mode.

@@ -67,6 +67,10 @@
   box-shadow: var(--rbs-ai-shadow);
 }
 
+.rbs-ai-root.is-open:not(.is-morphing) .rbs-ai-panel {
+  transition: border-radius 0.36s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.24s ease;
+}
+
 .rbs-ai-root.is-open.is-vertical .rbs-ai-panel {
   position: fixed;
   left: var(--rbs-ai-chat-left, 120px);

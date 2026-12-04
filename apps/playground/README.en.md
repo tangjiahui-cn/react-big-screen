@@ -7,7 +7,7 @@ The demo application that mounts the `@rbs-ai/editor` SDK, and the only artifact
 ## Features
 
 - Mount / destroy the editor SDK
-- Mount the AI assistant shell (`@rbs-ai/ai-assistant`; UI only, no business logic)
+- Mount the AI assistant shell in the editor canvas overlay slot (`@rbs-ai/ai-assistant`; UI only, no business logic, edit mode only)
 - Switch between edit and preview modes
 - Load the built-in `classic` and `multiple_components_interactive` examples
 - Debug panel: shown by default in development, opened on the deployed site with `?debug=1`
@@ -39,4 +39,4 @@ pnpm build:lib
 pnpm --filter @rbs-ai/playground dev
 ```
 
-The AI assistant is a shell demo: it can expand, switch, drag, and resize, but it does not send messages, read or write conversation state, or modify the screen.
+The AI assistant is a shell demo mounted through the editor's `pageCanvasOverlay` slot inside the canvas panel and shown only in edit mode: it can expand, switch, drag, and resize, but it does not send messages, read or write conversation state, or modify the screen.

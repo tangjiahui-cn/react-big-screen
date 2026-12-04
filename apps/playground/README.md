@@ -7,7 +7,7 @@
 ## 功能
 
 - 挂载/销毁编辑器 SDK
-- 挂载 AI 助手空壳（`@rbs-ai/ai-assistant`，仅 UI，不接业务逻辑）
+- 在编辑器画布面板插槽中挂载 AI 助手空壳（`@rbs-ai/ai-assistant`，仅 UI，不接业务逻辑；仅编辑态显示）
 - 编辑与预览模式切换
 - 加载 `classic`、`multiple_components_interactive` 内置示例
 - 调试面板：开发环境默认展示，线上可用地址栏 `?debug=1` 打开
@@ -39,4 +39,4 @@ pnpm build:lib
 pnpm --filter @rbs-ai/playground dev
 ```
 
-AI 助手目前是空壳演示：可以展开、切换、拖拽、缩放，但不发送消息、不读写会话状态、不修改大屏。
+AI 助手目前是空壳演示：通过编辑器的 `pageCanvasOverlay` 插槽挂在画布面板内，仅编辑态显示；可以展开、切换、拖拽、缩放，但不发送消息、不读写会话状态、不修改大屏。

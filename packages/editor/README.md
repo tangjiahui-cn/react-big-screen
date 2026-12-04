@@ -38,6 +38,18 @@ export default function Screen() {
 
 调用 `enablePreview()` 可在导入 JSON 前切换到只读预览模式。
 
+## 画布浮层插槽
+
+`new RbsEngine({ pageCanvasOverlay })` 可以在画布面板内挂载宿主自定义 UI，例如 AI 助手入口或浮动工具条。浮层只在编辑态渲染，不进入预览、不写入 JSON，也不随画布缩放或平移。
+
+```tsx
+const engine = new RbsEngine({
+  pageCanvasOverlay: <MyOverlay />,
+});
+```
+
+浮层铺满画布面板且默认不接收指针事件；交互内容需自行设置 `pointer-events: auto`。浮层在创建引擎时传入，挂载后不支持替换。
+
 ## 大屏状态 API
 
 在 `mount` 与 `importJSON` 之后，通过 `engine.api` 读写当前大屏状态。未挂载或已销毁时调用会被拒绝，预览模式下只允许读。

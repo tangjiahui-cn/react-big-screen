@@ -37,12 +37,14 @@ export function AiAssistant(props: AiAssistantProps) {
   const [input, setInput] = useState("");
   const [openWidth, setOpenWidth] = useState(0);
   const [switching, setSwitching] = useState(false);
+  const [morphing, setMorphing] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [resizing, setResizing] = useState(false);
   const [activeDir, setActiveDir] = useState<ResizeDirection | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const fabRef = useRef<HTMLButtonElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const morphingTimerRef = useRef<number | null>(null);
 
   const mode: AssistantMode = open ? (vertical ? "vertical" : "horizontal") : "closed";
 
@@ -105,6 +107,14 @@ export function AiAssistant(props: AiAssistantProps) {
     return () => window.clearTimeout(timer);
   }, [open]);
 
+  useEffect(() => {
+    return () => {
+      if (morphingTimerRef.current) {
+        window.clearTimeout(morphingTimerRef.current);
+      }
+    };
+  }, []);
+
   const withSwitching = useCallback((action: () => void) => {
     setSwitching(true);
     action();
@@ -114,15 +124,27 @@ export function AiAssistant(props: AiAssistantProps) {
     window.setTimeout(() => setSwitching(false), 80);
   }, []);
 
+  const startMorphing = useCallback(() => {
+    setMorphing(true);
+    if (morphingTimerRef.current) {
+      window.clearTimeout(morphingTimerRef.current);
+    }
+    morphingTimerRef.current = window.setTimeout(() => {
+      morphingTimerRef.current = null;
+      setMorphing(false);
+    }, 360);
+  }, []);
+
   const openAssistant = useCallback(() => {
     if (open) return;
     if (vertical) {
       if (!chat) initChat();
       withSwitching(() => setOpen(true));
     } else {
+      startMorphing();
       setOpen(true);
     }
-  }, [open, vertical, chat, initChat, withSwitching]);
+  }, [open, vertical, chat, initChat, withSwitching, startMorphing]);
 
   const collapse = useCallback(() => {
     if (!open) return;
@@ -234,6 +256,7 @@ export function AiAssistant(props: AiAssistantProps) {
     open ? "is-open" : "",
     vertical ? "is-vertical" : "",
     switching ? "is-switching" : "",
+    morphing ? "is-morphing" : "",
     dragging ? "is-dragging" : "",
     resizing ? "is-resizing" : "",
     props.className ?? "",

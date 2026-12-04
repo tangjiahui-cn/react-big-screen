@@ -4,10 +4,10 @@
   display: flex;
   overflow: hidden;
   position: relative;
-  background: #EDEFF3;
+  background: #edeff3;
   flex-direction: column;
   user-select: none;
-  @darkBoxShadowColor: rgba(0,0,0,0.1);
+  @darkBoxShadowColor: rgba(0, 0, 0, 0.1);
 
   &_header {
     min-height: 40px;
@@ -31,7 +31,13 @@
     &_main {
       flex: 1;
       overflow: auto;
-      z-index: 0;
+      position: relative;
+
+      &_overlay {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
     }
 
     &_right {

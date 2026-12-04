@@ -43,7 +43,7 @@ export { defaultPackage } from "@/engine";
 
 export type RbsEngineOptions = Pick<
   RbsEditorProps,
-  "pageLogo" | "pageToolBar" | "pageFooter" | "toolBarOptions"
+  "pageLogo" | "pageToolBar" | "pageFooter" | "pageCanvasOverlay" | "toolBarOptions"
 > & {
   /** 挂载 dom */
   dom?: HTMLElement;
@@ -79,6 +79,7 @@ export class RbsEngine {
       onStartPreview,
       dom,
       pageFooter,
+      pageCanvasOverlay,
       pageLogo,
       pageToolBar,
       toolBarOptions,
@@ -91,6 +92,7 @@ export class RbsEngine {
       onStartPreview,
       dom,
       pageFooter,
+      pageCanvasOverlay,
       pageLogo,
       pageToolBar,
       toolBarOptions,
@@ -232,6 +234,7 @@ export class RbsEngine {
                     pageToolBar={this.options?.pageToolBar}
                     pageFooter={this.options?.pageFooter}
                     pageLogo={this.options?.pageLogo}
+                    pageCanvasOverlay={this.options?.pageCanvasOverlay}
                     toolBarOptions={this.options?.toolBarOptions}
                   />
                 </React.Suspense>

@@ -109,7 +109,7 @@ export default function App() {
       await destroyPromiseRef.current;
       if (cancelled) return;
 
-      engine = new RbsEngine();
+      engine = new RbsEngine({ pageCanvasOverlay: <AiAssistant /> });
       engineRef.current = engine;
 
       if (mode === "preview") {
@@ -205,7 +205,6 @@ export default function App() {
       <div className='playground__body'>
         <div className='playground__stage'>
           <div className='playground__host' key={`${mode}-${exampleKey}`} ref={hostRef} />
-          <AiAssistant />
         </div>
         {ApiDebugPanel ? (
           <Suspense fallback={<div className='playground__debugFallback'>加载调试面板…</div>}>
