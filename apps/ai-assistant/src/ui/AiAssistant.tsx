@@ -3,7 +3,7 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { ChatEmpty } from "./ChatEmpty";
 import { ResizeHandles } from "./ResizeHandles";
 import { CollapseIcon } from "./icons/CollapseIcon";
-import { RectIcon } from "./icons/RectIcon";
+import { SwitchIcon } from "./icons/SwitchIcon";
 import { SendIcon } from "./icons/SendIcon";
 import type {
   AssistantChatRect,
@@ -17,6 +17,7 @@ const VERTICAL_WIDTH = 420;
 const VERTICAL_HEIGHT = 520;
 const MIN_SIZE = 320;
 const EDGE = 12;
+const SUGGESTIONS = ["生成销售监控大屏", "改成深色科技风", "添加中国地图", "把图表换成柱状图"];
 
 /** AI 助手空壳入参 */
 export interface AiAssistantProps {
@@ -53,6 +54,7 @@ export function AiAssistant(props: AiAssistantProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const fabRef = useRef<HTMLButtonElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const suggestionsRef = useRef<HTMLDivElement>(null);
   const morphingTimerRef = useRef<number | null>(null);
   const onViewStateChangeRef = useRef(props.onViewStateChange);
   const initializedViewStateRef = useRef(false);
@@ -187,14 +189,30 @@ export function AiAssistant(props: AiAssistantProps) {
         setVertical(false);
         return;
       }
-      if (!chat) initChat();
+      initChat();
       setVertical(true);
     });
-  }, [vertical, chat, initChat, withSwitching]);
+  }, [vertical, initChat, withSwitching]);
 
   const pickPrompt = useCallback((prompt: string) => {
     setInput(prompt);
     textareaRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  /** 滚动推荐提问 */
+  const scrollSuggestions = useCallback(() => {
+    const el = suggestionsRef.current;
+    if (!el) return;
+    const maxLeft = el.scrollWidth - el.clientWidth;
+    if (maxLeft <= 0) return;
+    if (el.scrollLeft >= maxLeft - 1) {
+      el.scrollTo({ left: 0, behavior: "smooth" });
+      return;
+    }
+    el.scrollTo({
+      left: Math.min(el.scrollLeft + el.clientWidth * 0.8, maxLeft),
+      behavior: "smooth",
+    });
   }, []);
 
   const onHeaderPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -305,39 +323,47 @@ export function AiAssistant(props: AiAssistantProps) {
       : {}),
   };
 
+  const actions = (
+    <div className='rbs-ai-actions'>
+      <button
+        className='rbs-ai-icon-btn'
+        type='button'
+        aria-label={layoutLabel}
+        data-tooltip={vertical ? "切换输入框" : "切换聊天框"}
+        onClick={toggleLayout}
+      >
+        <SwitchIcon />
+      </button>
+      <button
+        className='rbs-ai-icon-btn'
+        type='button'
+        aria-label='收起'
+        data-tooltip='收起'
+        onClick={collapse}
+      >
+        <CollapseIcon />
+      </button>
+    </div>
+  );
+
   return (
     <div ref={rootRef} className={className} style={style} data-mode={mode}>
       <section className='rbs-ai-panel' aria-label='AI 助手' aria-hidden={!open}>
         <div className='rbs-ai-content'>
-          <div className='rbs-ai-actions'>
-            <button
-              className='rbs-ai-icon-btn'
-              type='button'
-              title={layoutLabel}
-              aria-label={layoutLabel}
-              onClick={toggleLayout}
-            >
-              <RectIcon />
-            </button>
-            <button
-              className='rbs-ai-icon-btn'
-              type='button'
-              title='收起'
-              aria-label='收起'
-              onClick={collapse}
-            >
-              <CollapseIcon />
-            </button>
-          </div>
+          {vertical ? actions : null}
           {vertical ? (
-            <header className='rbs-ai-header' title='按住拖动' onPointerDown={onHeaderPointerDown}>
-              Assistant
-            </header>
-          ) : null}
-          {vertical ? (
-            <div className='rbs-ai-body'>
-              <ChatEmpty onPick={pickPrompt} />
-            </div>
+            <>
+              <header
+                className='rbs-ai-header'
+                title='按住拖动'
+                onPointerDown={onHeaderPointerDown}
+              >
+                Assistant
+              </header>
+              <div className='rbs-ai-body'>
+                <ChatEmpty onPick={pickPrompt} />
+              </div>
+            </>
           ) : null}
           <div className='rbs-ai-input'>
             <textarea
@@ -350,11 +376,40 @@ export function AiAssistant(props: AiAssistantProps) {
               onChange={(event) => setInput(event.target.value)}
             />
             <div className='rbs-ai-bar'>
-              <span className='rbs-ai-spacer' />
-              <span className='rbs-ai-hint'>Enter 发送</span>
-              <button className='rbs-ai-send' type='button' aria-label='发送'>
-                <SendIcon />
-              </button>
+              {!vertical ? (
+                <div className='rbs-ai-prompts'>
+                  <div className='rbs-ai-prompts-left'>
+                    <span className='rbs-ai-prompts-label'>✦ 试试这样问</span>
+                    <div ref={suggestionsRef} className='rbs-ai-prompts-scroll'>
+                      {SUGGESTIONS.map((prompt) => (
+                        <button
+                          key={prompt}
+                          className='rbs-ai-prompt'
+                          type='button'
+                          onClick={() => pickPrompt(prompt)}
+                        >
+                          {prompt}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      className='rbs-ai-prompts-next'
+                      type='button'
+                      aria-label='查看更多推荐'
+                      onClick={scrollSuggestions}
+                    >
+                      ›
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+              <div className='rbs-ai-bar-right'>
+                {!vertical ? actions : null}
+                <span className='rbs-ai-hint'>Enter 发送</span>
+                <button className='rbs-ai-send' type='button' aria-label='发送'>
+                  <SendIcon />
+                </button>
+              </div>
             </div>
           </div>
         </div>
