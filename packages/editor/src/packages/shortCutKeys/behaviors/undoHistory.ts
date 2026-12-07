@@ -11,8 +11,6 @@ export function undoHistory() {
   if (!engine) return;
   const { data } = engine.history.goBack() || {};
   if (data) {
-    // 保持当前menu查看，避免撤销时影响menu切换，导致使用习惯不顺畅
-    data.config.currentMenu = engine.config.getConfig().currentMenu;
     engine.loadJSON(data);
   }
 }

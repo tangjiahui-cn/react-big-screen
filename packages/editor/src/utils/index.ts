@@ -11,3 +11,4 @@ export * from "./getUrlQuery";
 export * from "./random";
 export * from "./loadExampleJSON";
 export * from "./driver";
+export * from "./editorStorage";

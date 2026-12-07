@@ -6,6 +6,7 @@
  */
 import { message } from "antd";
 import { RbsEngine } from "@/export";
+import { setSavedJSON } from "@/utils/editorStorage";
 
 /**
  * 保存本地
@@ -16,7 +17,7 @@ export function saveLocal(silent?: boolean) {
   if (!engine) return;
 
   engine.getJSON().then((json) => {
-    localStorage.setItem("json", JSON.stringify(json));
+    setSavedJSON(json);
   });
   if (!silent) {
     message.success("保存成功");

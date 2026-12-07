@@ -7,6 +7,7 @@
 import React from "react";
 import { RbsEngine } from "@/export";
 import { getExampleJsonText, getUrlQuery, openRoute, startDriver } from "@/utils";
+import { getSavedJSON } from "@/utils/editorStorage";
 import { saveLocalPreviewJson } from "@/pages/preview";
 import Footer from "./components/Footer";
 
@@ -15,7 +16,9 @@ async function getInitJSONString(): Promise<string> {
   const { example } = getUrlQuery();
   if (example) return getExampleJsonText(example);
   // 默认使用经典大屏示例 classic.json
-  return localStorage.getItem("json") || (await getExampleJsonText("classic"));
+  const saved = getSavedJSON();
+  if (saved) return JSON.stringify(saved);
+  return getExampleJsonText("classic");
 }
 
 export default function Page() {

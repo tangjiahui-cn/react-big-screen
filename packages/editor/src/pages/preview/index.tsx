@@ -7,22 +7,16 @@
 import React from "react";
 import { RbsEngine } from "@/export";
 import { JsonType } from "@/engine";
+import { getPreviewJSON, setPreviewJSON } from "@/utils/editorStorage";
 
 // 保存本地预览json数据
 export function saveLocalPreviewJson(json: JsonType): void {
-  localStorage.setItem("preview_json", JSON.stringify(json));
+  setPreviewJSON(json);
 }
 
 // 读取本地预览json数据
 export async function getLocalPreviewJson(): Promise<JsonType | undefined> {
-  let json: JsonType | undefined;
-  try {
-    json = JSON.parse(localStorage.getItem("preview_json") || "");
-  } catch (e) {
-    console.error(e);
-    throw e;
-  }
-  return json;
+  return getPreviewJSON();
 }
 
 export default function Page() {

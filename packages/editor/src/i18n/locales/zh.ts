@@ -79,5 +79,9 @@ export default {
     interactive: {
       title: "交互",
     },
+    collapse: {
+      expand: "展开属性面板",
+      collapse: "收起属性面板",
+    },
   },
 } as LocaleType;

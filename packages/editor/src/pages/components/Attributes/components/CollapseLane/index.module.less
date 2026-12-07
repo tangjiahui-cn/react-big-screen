@@ -1,0 +1,39 @@
+.lane {
+  position: absolute;
+  left: -10px;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: transparent;
+  outline: none;
+  transition: background .15s linear;
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(0, 0, 0, .1);
+  }
+}
+
+.dots {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .92);
+}
+
+@media (hover: none) {
+  .lane {
+    background: rgba(0, 0, 0, .1);
+  }
+}

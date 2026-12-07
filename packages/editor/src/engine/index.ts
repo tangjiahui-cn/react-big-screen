@@ -29,7 +29,7 @@ import ComponentNode from "./componentNode";
 import Config from "./config";
 import Favorites from "./favorites";
 import Page, { DEFAULT_PAGE } from "./page";
-import { JsonType } from "./types";
+import { GlobalConfig, JsonType } from "./types";
 import { defaultPackage } from "./built-in";
 import { BaseEvent } from "./model";
 import { changeLanguage } from "@/i18n";
@@ -44,6 +44,13 @@ export * from "./utils";
 
 type JsonListener = (json: JsonType) => void;
 type JsonListenerUnmount = () => void;
+
+/** 剔除旧版 JSON 中已迁到本机存储的界面配置 */
+function withoutLegacyUIConfig(config?: GlobalConfig): Partial<GlobalConfig> {
+  const rest: Partial<GlobalConfig> & { currentMenu?: string } = { ...(config || {}) };
+  delete rest.currentMenu;
+  return rest;
+}
 
 export interface EngineOptions {
   /** 是否加载默认组件库 */
@@ -112,7 +119,7 @@ export class Engine {
         // 设置config
         this.config.setConfig({
           ...INIT_CONFIG,
-          ...json?.config,
+          ...withoutLegacyUIConfig(json?.config),
           currentPageId: json?.config?.currentPageId || DEFAULT_PAGE.id,
         });
 

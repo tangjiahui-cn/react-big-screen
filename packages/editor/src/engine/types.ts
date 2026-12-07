@@ -138,7 +138,6 @@ export interface ComponentNodeType extends BaseComponent {
 export interface GlobalConfig {
   width: number; // 画板宽度
   height: number; // 画板高度
-  currentMenu?: string; // 当前菜单面板key
   currentPageId?: string; // 当前页面id
   expandedPageIds?: string[]; // 展开页面ids
   language?: LANGUAGE_TYPE; // 默认语言类型

@@ -79,5 +79,9 @@ export default {
     interactive: {
       title: "interactive",
     },
+    collapse: {
+      expand: "expand attributes panel",
+      collapse: "collapse attributes panel",
+    },
   },
 } as LocaleType;

@@ -3,21 +3,20 @@
  */
 import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
-
-const key = "__drivered__";
+import { getUI, setUI } from "./editorStorage";
 
 /**
  * 是否已经引导过了
  */
 function isHasBeenDriver() {
-  return window.localStorage.getItem(key) === "1";
+  return !!getUI().hasBeenDriven;
 }
 
 /**
  * 设置“已经引导”的状态
  */
 function setHasBeenDriver() {
-  window.localStorage.setItem(key, "1");
+  setUI({ hasBeenDriven: true });
 }
 
 /**

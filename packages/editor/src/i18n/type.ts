@@ -81,5 +81,9 @@ export interface LocaleType {
     interactive: {
       title: string;
     };
+    collapse: {
+      expand: string;
+      collapse: string;
+    };
   };
 }

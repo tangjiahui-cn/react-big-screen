@@ -1,6 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { Button, Select, Space, Tooltip } from "antd";
-import { EXAMPLE, RbsEngine } from "@rbs-ai/editor";
+import { EXAMPLE, RbsEngine, startDriver } from "@rbs-ai/editor";
 import { AiAssistant } from "@rbs-ai/ai-assistant";
 import type { AssistantTaskLog, AssistantViewState } from "@rbs-ai/ai-assistant";
 import type { JsonType } from "@rbs-ai/editor";
@@ -243,6 +243,7 @@ export default function App() {
       if (cancelled) return;
       await engine.importJSON(jsonRef.current);
       if (cancelled) return;
+      if (mode === "edit") startDriver();
       setMounted(true);
     }
 

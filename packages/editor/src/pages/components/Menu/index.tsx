@@ -12,7 +12,7 @@ import Property from "./components/Property";
 import Favorites from "./components/Favorites";
 import Pages from "./components/Pages";
 import History from "./components/History";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   ApartmentOutlined,
   AppstoreOutlined,
@@ -21,16 +21,15 @@ import {
   HistoryOutlined,
   StarOutlined,
 } from "@ant-design/icons";
-import { GlobalConfig, useConfig } from "@/engine";
 import { useTranslation } from "react-i18next";
-import { useEngineContext } from "@/export/context";
+import classNames from "classnames";
+import { getUI, setUI } from "@/utils/editorStorage";
 
 type MenuItem = MenuBarItem & {
   children?: React.ReactNode;
 };
 
 export default function Menu() {
-  const { engine } = useEngineContext();
   const [t, i18n] = useTranslation();
   const menuList: MenuItem[] = useMemo(() => {
     return [
@@ -79,33 +78,37 @@ export default function Menu() {
     ];
   }, [i18n.language]);
 
-  const currentMenu = useConfig<GlobalConfig["currentMenu"]>((config) => config.currentMenu);
-  const [activeKey, setActiveKey] = useState<string>("");
+  const [activeKey, setActiveKey] = useState<string>(() => {
+    const { menuKey } = getUI();
+    const matched = menuList.find((item) => item.key === menuKey);
+    return matched ? matched.key : menuList[0].key;
+  });
+  const [collapsed, setCollapsed] = useState<boolean>(() => !!getUI().menuCollapsed);
 
   // menu渲染children
   const children: React.ReactNode = useMemo(() => {
     return menuList.find((item) => item.key === activeKey)?.children;
   }, [activeKey]);
 
-  function handeChange(key: string) {
+  function handleChange(key: string) {
+    if (key === activeKey) {
+      setCollapsed(!collapsed);
+      setUI({ menuCollapsed: !collapsed });
+      return;
+    }
     setActiveKey(key);
-    engine.config.setConfigSilently({
-      currentMenu: key,
-    });
+    setCollapsed(false);
+    setUI({ menuKey: key, menuCollapsed: false });
   }
-
-  useEffect(() => {
-    const { currentMenu } = engine.config.getConfig();
-    const menu = menuList.find((item) => item.key === currentMenu);
-    setActiveKey(menu?.key || menuList[0].key);
-  }, [currentMenu]);
 
   return (
     <div className={styles.menu}>
       <div className={styles.menu_bar}>
-        <MenuBar value={activeKey} list={menuList} onChange={handeChange} />
+        <MenuBar value={activeKey} list={menuList} onChange={handleChange} />
       </div>
-      <div className={styles.menu_main}>{children}</div>
+      <div className={classNames(styles.menu_main, collapsed && styles.menu_main_collapsed)}>
+        <div className={styles.menu_main_inner}>{children}</div>
+      </div>
     </div>
   );
 }
