@@ -17,7 +17,7 @@ export interface MenuBarItem {
 }
 
 interface Props {
-  value: string;
+  value?: string;
   list: MenuBarItem[];
   onChange: (value: string) => void;
 }

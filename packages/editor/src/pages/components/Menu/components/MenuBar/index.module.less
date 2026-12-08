@@ -8,6 +8,8 @@
 
   &_item {
     @height: 38px;
+    position: relative;
+    isolation: isolate;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -18,12 +20,29 @@
     color: @color;
     cursor: pointer;
 
+    &::before {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: -1;
+      width: 32px;
+      height: 32px;
+      content: "";
+      border-radius: 4px;
+      background: transparent;
+      transform: translate(-50%, -50%);
+    }
+
     &:hover {
       color: #6face4;
     }
 
     &_selected {
-      color: @primaryHover !important;
+      color: #1890ff !important;
+
+      &::before {
+        background: #e6f7ff;
+      }
     }
   }
 }

@@ -6,11 +6,14 @@
  */
 import React from "react";
 import styles from "./index.module.less";
+import classNames from "classnames";
 import { useTranslation } from "react-i18next";
 
 interface Props {
   /** 面板是否已收起 */
   collapsed: boolean;
+  /** 面板宽度是否正在动画 */
+  animating: boolean;
   /** 切换收起状态 */
   onToggle: () => void;
 }
@@ -29,7 +32,11 @@ export default function CollapseLane(props: Props) {
 
   return (
     <div
-      className={styles.lane}
+      className={classNames(
+        styles.lane,
+        props.collapsed && styles.lane_collapsed,
+        props.animating && styles.lane_animating,
+      )}
       role={"button"}
       tabIndex={0}
       aria-label={label}

@@ -104,7 +104,11 @@ export default function Menu() {
   return (
     <div className={styles.menu}>
       <div className={styles.menu_bar}>
-        <MenuBar value={activeKey} list={menuList} onChange={handleChange} />
+        <MenuBar
+          value={collapsed ? undefined : activeKey}
+          list={menuList}
+          onChange={handleChange}
+        />
       </div>
       <div className={classNames(styles.menu_main, collapsed && styles.menu_main_collapsed)}>
         <div className={styles.menu_main_inner}>{children}</div>

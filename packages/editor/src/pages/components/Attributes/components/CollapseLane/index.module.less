@@ -1,4 +1,6 @@
 .lane {
+  --lane-rest-bg: transparent;
+  --lane-hover-bg: rgba(0, 0, 0, .08);
   position: absolute;
   left: -10px;
   top: 0;
@@ -9,13 +11,24 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  background: transparent;
+  background: var(--lane-rest-bg);
   outline: none;
   transition: background .15s linear;
 
   &:hover,
   &:focus-visible {
-    background: rgba(0, 0, 0, .1);
+    background: var(--lane-hover-bg);
+  }
+
+  &_collapsed {
+    --lane-rest-bg: rgba(0, 0, 0, .05);
+    --lane-hover-bg: rgba(0, 0, 0, .1);
+  }
+
+  &_animating {
+    background: var(--lane-rest-bg) !important;
+    pointer-events: none;
+    transition: none;
   }
 }
 
@@ -30,10 +43,4 @@
   height: 4px;
   border-radius: 50%;
   background: rgba(255, 255, 255, .92);
-}
-
-@media (hover: none) {
-  .lane {
-    background: rgba(0, 0, 0, .1);
-  }
 }

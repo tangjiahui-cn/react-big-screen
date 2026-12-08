@@ -5,7 +5,7 @@
  * @date 2024/12/19
  */
 import styles from "./index.module.less";
-import { useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useSelectedInstances } from "@/engine";
 import classNames from "classnames";
 import SingleInstanceAttributes from "./components/SingleInstanceAttributes";
@@ -19,16 +19,28 @@ export default function Attributes() {
   const isSelected = useMemo(() => !!selectedInstances.length, [selectedInstances]);
   const isSingleInstance = useMemo(() => selectedInstances.length === 1, [selectedInstances]);
   const [collapsed, setCollapsed] = useState<boolean>(() => !!getUI().attributesCollapsed);
+  const [animating, setAnimating] = useState<boolean>(false);
 
   function handleToggle() {
-    setCollapsed(!collapsed);
-    setUI({ attributesCollapsed: !collapsed });
+    if (animating) return;
+    const nextCollapsed = !collapsed;
+    setAnimating(true);
+    setCollapsed(nextCollapsed);
+    setUI({ attributesCollapsed: nextCollapsed });
+  }
+
+  function handleTransitionEnd(event: React.TransitionEvent<HTMLDivElement>) {
+    if (event.target !== event.currentTarget || event.propertyName !== "width") return;
+    setAnimating(false);
   }
 
   return (
     <div className={classNames(styles.root, collapsed && styles.root_collapsed)}>
-      <CollapseLane collapsed={collapsed} onToggle={handleToggle} />
-      <div className={classNames(styles.attributes, collapsed && styles.attributes_collapsed)}>
+      <CollapseLane collapsed={collapsed} animating={animating} onToggle={handleToggle} />
+      <div
+        className={classNames(styles.attributes, collapsed && styles.attributes_collapsed)}
+        onTransitionEnd={handleTransitionEnd}
+      >
         {isSelected ? (
           // 选中组件实例配置
           <>
