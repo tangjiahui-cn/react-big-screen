@@ -8,7 +8,7 @@
   position: relative;
   width: 300px;
   height: 100%;
-  overflow-y: auto;
+  overflow: hidden;
   background: #fff;
   box-shadow: -2px 0 10px rgba(0, 0, 0, .1);
   color: @color;
@@ -16,7 +16,6 @@
 
   &_collapsed {
     width: 0;
-    overflow: hidden;
     box-shadow: none;
   }
 
@@ -27,4 +26,11 @@
       font-size: 12px;
     }
   }
+}
+
+// 外层宽度动画期间，内容保持 300px 宽
+.attributes_inner {
+  width: 300px;
+  height: 100%;
+  overflow-y: auto;
 }

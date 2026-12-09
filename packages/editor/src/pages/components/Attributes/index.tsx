@@ -35,24 +35,26 @@ export default function Attributes() {
   }
 
   return (
-    <div className={classNames(styles.root, collapsed && styles.root_collapsed)}>
+    <div className={styles.root}>
       <CollapseLane collapsed={collapsed} animating={animating} onToggle={handleToggle} />
       <div
         className={classNames(styles.attributes, collapsed && styles.attributes_collapsed)}
         onTransitionEnd={handleTransitionEnd}
       >
-        {isSelected ? (
-          // 选中组件实例配置
-          <>
-            {/* 单实例配置 */}
-            {isSingleInstance && <SingleInstanceAttributes instance={selectedInstances[0]} />}
-            {/* 多实例配置 */}
-            {!isSingleInstance && <MultipleInstanceAttributes instances={selectedInstances} />}
-          </>
-        ) : (
-          // 默认页面配置
-          <PageAttributes />
-        )}
+        <div className={styles.attributes_inner}>
+          {isSelected ? (
+            // 选中组件实例配置
+            <>
+              {/* 单实例配置 */}
+              {isSingleInstance && <SingleInstanceAttributes instance={selectedInstances[0]} />}
+              {/* 多实例配置 */}
+              {!isSingleInstance && <MultipleInstanceAttributes instances={selectedInstances} />}
+            </>
+          ) : (
+            // 默认页面配置
+            <PageAttributes />
+          )}
+        </div>
       </div>
     </div>
   );
