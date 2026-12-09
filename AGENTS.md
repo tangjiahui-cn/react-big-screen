@@ -74,7 +74,7 @@ pnpm test -t "reports the 1-based line number"   # 只跑名字匹配的用例
 
 其余验证手段：
 
-- pnpm typecheck —— 类型检查，提交钩子会自动执行。会先构建 editor SDK，再检查 playground 与根 `scripts/`（根 `tsconfig.json` 只包含 `scripts`）。
+- pnpm typecheck —— 类型检查，`pre-push` 钩子会自动执行。会先构建 editor SDK，再检查 playground 与根 `scripts/`（根 `tsconfig.json` 只包含 `scripts`）。
 - pnpm lint —— 注意：`eslint .` 走 eslint 8 的默认扩展名，实际只覆盖 .js 文件，`scripts/` 与 `packages/editor/src` 的 .ts/.tsx 并不在其中；.ts 只在提交时由 lint-staged 按显式路径校验。
 - pnpm build / pnpm build:lib —— 改动 `packages/editor/src/export/` 或 `packages/editor/config/` 时，确认构建通过。
 
