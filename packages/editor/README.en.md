@@ -2,13 +2,24 @@
 
 [中文](./README.md) | English
 
-A DSL-driven visual editor built with React 18 and TypeScript. It can be embedded into a React application through the `RbsEngine` SDK.
+A DSL-driven visual editor built with React 18 and TypeScript, embeddable in React applications through the `RbsEngine` SDK, providing an embeddable canvas and state read/write capability for big-screen editing and agents that build screens from natural language. See [Architecture](../../docs/architecture.md) and [Editor Architecture](../../docs/design/editor-architecture.md).
+
+## Features
+
+- Custom component registration and rendering
+- Drag, marquee selection, and multi-select
+- Undo / redo history
+- Favorites and multi-component interactions
+- Multi-page management and remote component loading
+- Embedding SDK: canvas overlay slot and screen state API
 
 ## Install
 
 ```sh
 pnpm add @rbs-ai/editor
 ```
+
+The host provides runtime dependencies such as React 18, ReactDOM, antd, and echarts.
 
 ## Usage
 
@@ -38,7 +49,9 @@ export default function Screen() {
 
 Call `enablePreview()` before importing JSON to switch to the read-only preview mode.
 
-## Canvas Overlay Slot
+## API / Configuration
+
+### Canvas Overlay Slot
 
 `new RbsEngine({ pageCanvasOverlay })` mounts host UI in the canvas panel, such as an AI assistant entry or a floating toolbar. The overlay renders only in edit mode; it does not appear in preview, is not written to JSON, and does not scale or pan with the canvas.
 
@@ -50,7 +63,7 @@ const engine = new RbsEngine({
 
 The overlay covers the canvas panel and does not receive pointer events by default; interactive content must set `pointer-events: auto` itself. It is passed when the engine is created and cannot be replaced after mounting.
 
-## Screen State API
+### Screen State API
 
 After `mount` and `importJSON`, read and write the current screen state through `engine.api`. Calls are rejected before mounting or after destroy, and writes are rejected in preview mode.
 
@@ -80,7 +93,27 @@ Write methods return `WriteResult`: an overall `ok` plus per-item results. If an
 
 Write calls do not append history records. Read methods return shallow copies, so mutating them does not affect engine state.
 
-## Links
+## Examples
 
-- Repository and full documentation: https://github.com/tangjiahui-cn/react-big-screen
 - Online demo: https://tangjiahui-cn.github.io/react-big-screen
+- Example host: [apps/playground](../../apps/playground/README.md)
+- Repository and full documentation: https://github.com/tangjiahui-cn/react-big-screen
+
+## Constraints
+
+- The host provides runtime dependencies such as React 18, ReactDOM, antd, and echarts; the SDK does not bundle them
+- The canvas overlay renders only in edit mode
+- The screen state API rejects calls before mounting or after destroy; preview mode is read-only
+- Write calls do not append history records; read methods return shallow copies
+
+## Contributing
+
+Read [AGENTS.md](../../AGENTS.md) and [docs/principles.md](../../docs/principles.md) before contributing.
+
+## Maintainers
+
+tangjiahui-cn
+
+## License
+
+MIT

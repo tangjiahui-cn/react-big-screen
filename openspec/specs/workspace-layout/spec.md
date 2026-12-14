@@ -7,22 +7,17 @@
 
 ### Requirement: 三类目录边界
 
-仓库必须（MUST）按 `apps/*`（可部署前端应用）、`server/*`（可部署后端服务）、`packages/*`（可发布或共享包）组织；编辑器源码位于 `packages/editor`，SDK 演示应用位于 `apps/playground`，`server/` 当前只保留占位说明与空的 `server/user/` 目录。
+仓库必须（MUST）按 `apps/*`（可部署前端应用）、`server/*`（可部署后端服务）、`packages/*`（可发布或共享包）组织；编辑器源码位于 `packages/editor`，SDK 演示应用位于 `apps/playground`，后端服务位于 `server/agent`。
 
 #### Scenario: workspace 识别三类目录
 
 - **WHEN** 在仓库根目录执行 `pnpm install`
-- **THEN** `packages/editor` 与 `apps/playground` 均被识别为 workspace 包，`server/` 不包含可运行包
+- **THEN** `packages/editor`、`apps/playground` 与 `server/agent` 均被识别为 workspace 包
 
-#### Scenario: server 占位不参与构建
+#### Scenario: server 服务不参与根构建
 
 - **WHEN** 在根目录执行构建命令
-- **THEN** 不会尝试构建 `server/` 下的服务
-
-#### Scenario: server/user 为空占位
-
-- **WHEN** 查看 `server/user`
-- **THEN** 目录中没有 `package.json` 或服务实现，只有占位说明文件
+- **THEN** 不会尝试构建 `server/agent`
 
 ### Requirement: workspace 内部依赖
 

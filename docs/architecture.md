@@ -25,6 +25,8 @@
 - step：单次模型调用（一条 assistant message）
 - block：单个内容块（text / thinking / tool_use / tool_result）
 
+> 改对话表结构前，必须先读并同步更新 [对话存储结构](./design/conversation-schema.md)。
+
 ## 架构演进
 
 - v0：实现一个最小MVP（前端后端通过 SSE + HTTP 实现对话搭建页面，无需持久化状态）。

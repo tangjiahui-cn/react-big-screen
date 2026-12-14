@@ -5,9 +5,11 @@ React-Big-Screen 是一个从0到1设计的 React 可视化编辑器。
 ## 硬性规则
 
 - 当修改此文件（AGENTS.md 或 CLAUDE.md）时，必须要用户确认可以后才允许。
+- 新增、删除或移动 `packages/*`、`apps/*`、`server/*`、`docs/*` 下的包或目录时，必须在同一次变更中同步更新本文件「仓库结构」段落（修改本文件前先取得用户确认）。
 - 执行任何操作前，必须读取并遵循 [docs/principles.md](docs/principles.md)。
 - 写会落地的前端代码或注释（含回复中的代码块）前，必须读取并遵循 [docs/code-comment.md](docs/code-comment.md)。
 - 修改 `/packages/editor/src` 目录前，必须读取 [docs/architecture.md](docs/architecture.md)。
+- 修改 `conversation` / `turn` / `step` / `block` 的字段、类型、索引、外键或写入规则时，必须同步更新 [docs/design/conversation-schema.md](docs/design/conversation-schema.md)。
 
 ## 仓库结构
 
@@ -35,7 +37,8 @@ packages/
     tsconfig.json
 apps/
   playground/          @rbs-ai/playground：挂载 editor SDK 的演示应用，唯一线上部署产物
-server/                后端服务分类占位：README.md 说明；user/ 为预留空目录
+server/
+  agent/               @rbs-ai/agent：NestJS 后端服务，对话四表与自检接口
 docs/                  存放架构、Agent 原则、注释规则与 git 提交规范
 scripts/               根级 git 钩子与发布脚本
 openspec/              OpenSpec 规格与变更
@@ -115,6 +118,4 @@ README 例外：仓库根目录与每个子包的 README 都维护中英两份�
 - 铺垫、背景、动机、免责声明。
 - 把“可能相关”的边界全倒出来，用覆盖面代替判断。
 - 一个结论配多套方案，或把筛选成本反问回给用户。
-
-
 

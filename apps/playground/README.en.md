@@ -2,7 +2,7 @@
 
 [中文](./README.md) | English
 
-The demo application that mounts the `@rbs-ai/editor` SDK, and the only artifact deployed online from this repository.
+The demo application that mounts the `@rbs-ai/editor` SDK, used to demonstrate and debug how the editor and AI assistant are embedded, and the only artifact deployed online from this repository. See [Architecture](../../docs/architecture.md).
 
 ## Features
 
@@ -12,9 +12,17 @@ The demo application that mounts the `@rbs-ai/editor` SDK, and the only artifact
 - Load the built-in `classic` and `multiple_components_interactive` examples
 - Debug panel: shown by default in development, opened on the deployed site with `?debug=1`
 
-## Startup
+## Install
 
 From the repository root:
+
+```sh
+pnpm install
+```
+
+This app consumes the two SDKs' build artifacts through `workspace:*`; build them before running.
+
+## Usage
 
 ```sh
 pnpm dev:playground
@@ -30,13 +38,32 @@ pnpm build:playground
 
 The output is in `apps/playground/dist`.
 
-## Constraints
-
-The playground consumes the `@rbs-ai/editor` and `@rbs-ai/ai-assistant` build artifacts (`es/`, `types/`, `es/style.css`) through `workspace:*`; it never references source files directly. Therefore, build both SDKs before running the playground on its own:
+Run the playground on its own:
 
 ```sh
 pnpm build:lib
 pnpm --filter @rbs-ai/playground dev
 ```
 
-The AI assistant is a shell demo mounted through the editor's `pageCanvasOverlay` slot inside the canvas panel and shown only in edit mode: it can expand, switch, drag, and resize, but it does not send messages, read or write conversation state, or modify the screen. Its open form and vertical chat rect are saved locally and restored after a refresh.
+## Examples
+
+- Online playground: https://tangjiahui-cn.github.io/react-big-screen
+- Online debug: https://tangjiahui-cn.github.io/react-big-screen?debug=1
+
+## Constraints
+
+- Consumes the `@rbs-ai/editor` and `@rbs-ai/ai-assistant` build artifacts (`es/`, `types/`, `es/style.css`) through `workspace:*`; never references source files directly
+- Build both SDKs before running the playground on its own
+- The AI assistant is a UI shell mounted through the editor's `pageCanvasOverlay` slot inside the canvas panel and shown only in edit mode: it can expand, switch, drag, and resize, but does not send messages, read or write conversation state, or modify the screen; its open form and vertical chat rect are saved locally and restored after a refresh
+
+## Contributing
+
+Read [AGENTS.md](../../AGENTS.md) and [docs/principles.md](../../docs/principles.md) before contributing.
+
+## Maintainers
+
+tangjiahui-cn
+
+## License
+
+MIT

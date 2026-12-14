@@ -2,7 +2,7 @@
 
 中文 | [English](./README.en.md)
 
-挂载 `@rbs-ai/editor` SDK 的演示应用，也是仓库唯一的线上部署产物。
+挂载 `@rbs-ai/editor` SDK 的演示应用，用于演示与调试编辑器与 AI 助手的嵌入方式，也是仓库唯一的线上部署产物。整体设计见 [架构设计](../../docs/architecture.md)。
 
 ## 功能
 
@@ -12,9 +12,17 @@
 - 加载 `classic`、`multiple_components_interactive` 内置示例
 - 调试面板：开发环境默认展示，线上可用地址栏 `?debug=1` 打开
 
-## 启动
+## 安装
 
 在仓库根目录：
+
+```sh
+pnpm install
+```
+
+本应用通过 `workspace:*` 消费两个 SDK 的构建产物，运行前需先构建它们。
+
+## 使用
 
 ```sh
 pnpm dev:playground
@@ -30,13 +38,32 @@ pnpm build:playground
 
 产物在 `apps/playground/dist`。
 
-## 约束
-
-playground 通过 `workspace:*` 消费 `@rbs-ai/editor` 与 `@rbs-ai/ai-assistant` 的构建产物（`es/`、`types/`、`es/style.css`），不直接引用源码。因此单独运行 playground 前，必须先构建两个 SDK：
+单独运行 playground：
 
 ```sh
 pnpm build:lib
 pnpm --filter @rbs-ai/playground dev
 ```
 
-AI 助手目前是空壳演示：通过编辑器的 `pageCanvasOverlay` 插槽挂在画布面板内，仅编辑态显示；可以展开、切换、拖拽、缩放，但不发送消息、不读写会话状态、不修改大屏。助手的展开形态与竖向聊天框位置会保存在本地，刷新后恢复。
+## 示例
+
+- 在线 playground：https://tangjiahui-cn.github.io/react-big-screen
+- 在线调试：https://tangjiahui-cn.github.io/react-big-screen?debug=1
+
+## 约束
+
+- 通过 `workspace:*` 消费 `@rbs-ai/editor` 与 `@rbs-ai/ai-assistant` 的构建产物（`es/`、`types/`、`es/style.css`），不直接引用源码
+- 单独运行前必须构建两个 SDK
+- AI 助手是挂在编辑器 `pageCanvasOverlay` 插槽里的 UI 壳，只在编辑态显示：可以展开、切换、拖动、缩放，但不发送消息、不读写会话状态、不修改大屏；展开形态与竖向聊天框位置保存在本地并在刷新后恢复
+
+## 贡献
+
+提交前先读 [AGENTS.md](../../AGENTS.md) 与 [docs/principles.md](../../docs/principles.md)。
+
+## 维护者
+
+tangjiahui-cn
+
+## 许可
+
+MIT

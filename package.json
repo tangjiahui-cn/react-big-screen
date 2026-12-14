@@ -3,7 +3,7 @@
   "version": "0.1.2",
   "private": true,
   "description": "react-big-screen monorepo: editor SDK, deployable playground and server services",
-  "license": "ISC",
+  "license": "MIT",
   "author": "tangjiahui-cn",
   "packageManager": "pnpm@11.26.0",
   "volta": {
@@ -16,6 +16,7 @@
   "scripts": {
     "dev": "pnpm --filter @rbs-ai/editor dev",
     "dev:ai": "pnpm --filter @rbs-ai/ai-assistant dev",
+    "dev:agent": "pnpm --filter @rbs-ai/agent dev",
     "dev:playground": "pnpm build:lib && pnpm --filter @rbs-ai/playground dev",
     "build": "pnpm --filter @rbs-ai/editor build:app",
     "build:analyzer": "pnpm --filter @rbs-ai/editor build:analyzer",
