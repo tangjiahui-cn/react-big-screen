@@ -18,12 +18,12 @@
 
 ### 对话数据
 
-对话数据分四层结构，最小写入 block 级数据（转文本写库）。
+对话记录分四层结构，最小写入单元为 block。
 
 - conversation：会话级
 - turn：单轮回答级
 - step：单次模型调用（一条 assistant message）
-- block：单个内容块（text / thinking / tool_use / tool_result）
+- block：单个内容块（input / text / thinking / tool_use / tool_result）
 
 > 改对话表结构前，必须先读并同步更新 [对话存储结构](./design/conversation-schema.md)。
 
