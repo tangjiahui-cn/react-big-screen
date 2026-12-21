@@ -6,7 +6,9 @@ import { ChevronIcon } from "./icons/ChevronIcon";
 import { CollapseIcon } from "./icons/CollapseIcon";
 import { SwitchIcon } from "./icons/SwitchIcon";
 import { SendIcon } from "./icons/SendIcon";
+import { StopIcon } from "./icons/StopIcon";
 import { ChatPlusIcon } from "./icons/ChatPlusIcon";
+import { useAgentStream } from "./useAgentStream";
 import type {
   AssistantChatRect,
   AssistantMode,
@@ -30,7 +32,7 @@ const TASK_PANEL_MIN_HEIGHT = 160;
 const TASK_PANEL_DEFAULT_HEIGHT = 350;
 const SUGGESTIONS = ["生成销售监控大屏", "改成深色科技风", "添加中国地图", "把图表换成柱状图"];
 
-/** AI 助手空壳入参 */
+/** AI 助手入参 */
 export interface AiAssistantProps {
   /** 附加类名 */
   className?: string;
@@ -54,7 +56,7 @@ type AssistantStyle = CSSProperties & {
 };
 
 /**
- * AI 助手空壳
+ * AI 助手
  */
 export function AiAssistant(props: AiAssistantProps) {
   const [open, setOpen] = useState(!!props.defaultViewState?.open);
@@ -76,6 +78,7 @@ export function AiAssistant(props: AiAssistantProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const fabRef = useRef<HTMLButtonElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const suggestionsRef = useRef<HTMLDivElement>(null);
   const newChatRef = useRef<HTMLDivElement>(null);
   const newChatButtonRef = useRef<HTMLButtonElement>(null);
@@ -87,6 +90,7 @@ export function AiAssistant(props: AiAssistantProps) {
 
   onViewStateChangeRef.current = props.onViewStateChange;
 
+  const { messages, isStreaming, onSend, onStop } = useAgentStream();
   const mode: AssistantMode = open ? (vertical ? "vertical" : "horizontal") : "closed";
 
   const clampChat = useCallback((next: AssistantChatRect): AssistantChatRect => {
@@ -171,6 +175,13 @@ export function AiAssistant(props: AiAssistantProps) {
     }, 360);
     return () => window.clearTimeout(timer);
   }, [open]);
+
+  useEffect(() => {
+    if (!open || !vertical) return;
+    const body = bodyRef.current;
+    if (!body) return;
+    body.scrollTop = body.scrollHeight;
+  }, [messages, open, vertical]);
 
   useEffect(() => {
     return () => {
@@ -259,6 +270,18 @@ export function AiAssistant(props: AiAssistantProps) {
     setInput(prompt);
     textareaRef.current?.focus({ preventScroll: true });
   }, []);
+
+  const submitInput = useCallback(() => {
+    const text = input.trim();
+    if (!text || isStreaming || !onSend) return;
+    onSend(text);
+    setInput("");
+  }, [input, isStreaming, onSend]);
+
+  const stopTask = useCallback(() => {
+    if (!isStreaming || !onStop) return;
+    onStop();
+  }, [isStreaming, onStop]);
 
   /** 切换新建对话菜单 */
   const toggleMenu = useCallback(() => {
@@ -521,8 +544,26 @@ export function AiAssistant(props: AiAssistantProps) {
               >
                 Assistant
               </header>
-              <div className='rbs-ai-body'>
-                <ChatEmpty onPick={pickPrompt} />
+              <div className='rbs-ai-body' ref={bodyRef}>
+                {messages.length === 0 ? (
+                  <ChatEmpty onPick={pickPrompt} />
+                ) : (
+                  <div
+                    className='rbs-ai-messages'
+                    role='log'
+                    aria-label='对话消息'
+                    aria-live='polite'
+                  >
+                    {messages.map((message, index) => (
+                      <div
+                        key={`${message.role}-${index}`}
+                        className={`rbs-ai-message is-${message.role}`}
+                      >
+                        <div className='rbs-ai-message-bubble'>{message.text}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </>
           ) : null}
@@ -535,6 +576,12 @@ export function AiAssistant(props: AiAssistantProps) {
               spellCheck={false}
               placeholder='描述你想搭建的大屏，例如：生成一张华东区域销售监控大屏…'
               onChange={(event) => setInput(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing)
+                  return;
+                event.preventDefault();
+                submitInput();
+              }}
             />
             <div className='rbs-ai-bar'>
               {!vertical ? (
@@ -588,13 +635,21 @@ export function AiAssistant(props: AiAssistantProps) {
               ) : null}
               <div className='rbs-ai-bar-right'>
                 {!vertical ? actions : null}
-                {vertical ? <span className='rbs-ai-hint'>Enter 发送</span> : null}
+                {vertical ? (
+                  <span className='rbs-ai-hint'>{isStreaming ? "生成中…" : "Enter 发送"}</span>
+                ) : null}
                 <span className='rbs-ai-send-wrap'>
-                  <button className='rbs-ai-send' type='button' aria-label='发送消息'>
-                    <SendIcon />
+                  <button
+                    className={`rbs-ai-send${isStreaming ? " is-stop" : ""}`}
+                    type='button'
+                    aria-label={isStreaming ? "停止生成" : "发送消息"}
+                    disabled={isStreaming ? !onStop : !input.trim() || !onSend}
+                    onClick={isStreaming ? stopTask : submitInput}
+                  >
+                    {isStreaming ? <StopIcon /> : <SendIcon />}
                   </button>
                   <span className='rbs-ai-tooltip rbs-ai-tooltip-right' role='tooltip'>
-                    发送消息
+                    {isStreaming ? "停止生成" : "发送消息"}
                   </span>
                 </span>
               </div>

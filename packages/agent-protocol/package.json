@@ -1,0 +1,22 @@
+{
+  "name": "@rbs-ai/agent-protocol",
+  "version": "0.0.0",
+  "private": true,
+  "description": "RBS AI assistant streaming event protocol types",
+  "license": "MIT",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

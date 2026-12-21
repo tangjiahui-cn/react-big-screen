@@ -1,8 +1,8 @@
 {
-  "name": "@rbs-ai/agent",
+  "name": "@rbs-ai/api",
   "version": "0.0.0",
   "private": true,
-  "description": "RBS AI Agent backend service",
+  "description": "RBS AI assistant API service",
   "license": "MIT",
   "scripts": {
     "dev": "nest start --watch",
@@ -15,6 +15,7 @@
     "migration:generate": "typeorm-ts-node-commonjs migration:generate -d src/config/data-source.ts"
   },
   "dependencies": {
+    "@rbs-ai/agent-protocol": "workspace:*",
     "@nestjs/common": "^11.1.0",
     "@nestjs/core": "^11.1.0",
     "@nestjs/platform-express": "^11.1.0",

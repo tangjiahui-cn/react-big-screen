@@ -2,14 +2,15 @@
 
 [中文](./README.md) | English
 
-The AI assistant UI SDK (empty shell) for the RBS big-screen editor, providing an independent assistant entry. It currently provides only the three UI forms and their interaction shell: no backend, no sending messages, and no canvas changes; conversations, SSE, and canvas operations will be added later through the separate Agent service. See [Architecture](../../docs/architecture.md).
+The AI assistant SDK for the RBS big-screen editor, providing an independent assistant entry. The assistant component owns SSE and HTTP communication with the agent backend and manages display messages and task state; the host only mounts the component and saves view state. See [Architecture](../../docs/architecture.md).
 
 ## Features
 
 - Circular AI entry at the bottom-right of the parent container; click to expand.
 - Horizontal input bar: width follows the parent (parent width minus 24px), height 126px.
 - Vertical chat box: 420×520 by default; drag the title to move, resize from eight directions, switch between horizontal/vertical.
-- Empty state, example prompts, input card, and send button — all UI shell only.
+- Empty state, message area, example prompts, input card, and send/stop control.
+- Receives `agent_text` from `GET /sse/events?channel=0` and controls tasks through `/task/start` and `/task/stop`.
 - React component and imperative `mountAssistant` entry.
 
 ## Install
@@ -31,6 +32,8 @@ pnpm dev:ai
 ```
 
 Default URL: http://localhost:11002.
+
+Start `server/api` (`pnpm dev:api`) before local testing; this package's dev server proxies `/sse` and `/task` to `http://127.0.0.1:8866`.
 
 Build all SDKs (editor + assistant):
 
@@ -85,9 +88,11 @@ assistant.destroy();
 
 `mountAssistant(el: HTMLElement): { destroy: () => void }` mounts the assistant into `el` and returns a destroy function.
 
-Exported types: `AiAssistantProps`, `AssistantTaskLog`, `AssistantTaskStatus`, `AssistantViewState`.
+Exported types: `AiAssistantProps`, `AssistantMessage`, `AssistantTaskLog`, `AssistantTaskStatus`, `AssistantViewState`.
 
 The host parent must be `position: relative`; the horizontal bar reads that parent's width, and the vertical chat box uses `fixed` positioning. The SDK itself does not read or write browser storage.
+
+The assistant SDK owns the SSE connection, task `taskId`, and display messages; the host does not provide send/stop callbacks. It currently uses `channel=0`; recovery after an SSE disconnect or browser refresh is out of scope.
 
 ## Examples
 
@@ -102,7 +107,7 @@ The host can persist the assistant's open form and vertical chat rect:
 
 ## Constraints
 
-- UI shell only: no backend, model, sending, or canvas changes.
+- The assistant SDK owns its SSE connection and task API calls; it does not connect to a real model or modify the canvas.
 - No dependency on `@rbs-ai/editor`; can mount into any React host.
 - All styles are isolated with the `rbs-ai-` prefix and do not import antd global styles.
 - The playground consumes this package through a workspace dependency; see [apps/playground](../playground/README.md).

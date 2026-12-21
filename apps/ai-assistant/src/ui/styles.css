@@ -442,6 +442,45 @@
   background: var(--rbs-ai-body);
 }
 
+.rbs-ai-messages {
+  width: 100%;
+  padding: 16px 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rbs-ai-message {
+  display: flex;
+}
+
+.rbs-ai-message.is-user {
+  justify-content: flex-end;
+}
+
+.rbs-ai-message-bubble {
+  max-width: 88%;
+  padding: 8px 11px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rbs-ai-message.is-user .rbs-ai-message-bubble {
+  border-bottom-right-radius: 4px;
+  background: var(--rbs-ai-primary-soft);
+  color: var(--rbs-ai-text);
+}
+
+.rbs-ai-message.is-assistant .rbs-ai-message-bubble {
+  border: 1px solid var(--rbs-ai-border);
+  border-bottom-left-radius: 4px;
+  background: #fff;
+  color: var(--rbs-ai-text-2);
+}
+
 .rbs-ai-empty {
   width: 100%;
   max-width: 380px;
@@ -632,6 +671,19 @@
 
 .rbs-ai-send:hover {
   background: #0050b3;
+}
+
+.rbs-ai-send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.rbs-ai-send:disabled:hover {
+  background: var(--rbs-ai-primary);
+}
+
+.rbs-ai-send.is-stop:disabled {
+  opacity: 1;
 }
 
 .rbs-ai-send:active {

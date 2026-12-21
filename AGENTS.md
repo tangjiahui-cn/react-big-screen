@@ -15,6 +15,7 @@ React-Big-Screen 是一个从0到1设计的 React 可视化编辑器。
 
 ```
 packages/
+  agent-protocol/      @rbs-ai/agent-protocol：前后端共享的流式事件类型
   editor/              @rbs-ai/editor：编辑器源码、独立开发应用与 SDK
     src/
       engine/          编辑器内核：三层模型（Component / ComponentNode / Instance）、全局 store、
@@ -38,7 +39,7 @@ packages/
 apps/
   playground/          @rbs-ai/playground：挂载 editor SDK 的演示应用，唯一线上部署产物
 server/
-  agent/               @rbs-ai/agent：NestJS 后端服务，对话四表与自检接口
+  api/                 @rbs-ai/api：NestJS 后端服务，task、SSE、对话四表与自检接口
 docs/                  存放架构、Agent 原则、注释规则与 git 提交规范
 scripts/               根级 git 钩子与发布脚本
 openspec/              OpenSpec 规格与变更
@@ -118,4 +119,3 @@ README 例外：仓库根目录与每个子包的 README 都维护中英两份�
 - 铺垫、背景、动机、免责声明。
 - 把“可能相关”的边界全倒出来，用覆盖面代替判断。
 - 一个结论配多套方案，或把筛选成本反问回给用户。
-

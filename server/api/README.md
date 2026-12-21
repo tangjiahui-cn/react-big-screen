@@ -1,8 +1,8 @@
-# @rbs-ai/agent
+# @rbs-ai/api
 
 中文 | [English](./README.en.md)
 
-AI 大屏后端服务：NestJS + TypeORM，管理对话四张表，为大屏 Agent 提供对话存储层。整体设计见 [架构设计](../../docs/architecture.md)。
+AI 大屏后端服务：NestJS + TypeORM。当前包含 task 与 SSE 的最小 MOCK 链路，并保留对话四表与自检接口。整体设计见 [架构设计](../../docs/architecture.md)。
 
 ## 功能
 
@@ -10,6 +10,8 @@ AI 大屏后端服务：NestJS + TypeORM，管理对话四张表，为大屏 Age
 - TypeORM 实体与迁移，关闭 synchronize
 - .env 配置校验，缺少必需变量时启动失败
 - 自检接口 /test、/test/db
+- task MOCK：`POST /task/start` 接收 `{ input, channel }`，`POST /task/stop` 按 `taskId` 停止；同一时间只运行一个任务
+- 浏览器 SSE：`GET /sse/events?channel=<channel>`，同一 channel 的多个连接都会收到 `agent_text`，不同 channel 相互隔离
 
 ## 安装
 
@@ -32,7 +34,7 @@ pnpm install
 4. 执行迁移：
 
 ```sh
-pnpm --filter @rbs-ai/agent migration:run
+pnpm --filter @rbs-ai/api migration:run
 ```
 
 ## 使用
@@ -40,7 +42,7 @@ pnpm --filter @rbs-ai/agent migration:run
 在仓库根目录：
 
 ```sh
-pnpm dev:agent
+pnpm dev:api
 ```
 
 默认监听 http://127.0.0.1:8866。
@@ -48,17 +50,17 @@ pnpm dev:agent
 构建并运行：
 
 ```sh
-pnpm --filter @rbs-ai/agent build
-pnpm --filter @rbs-ai/agent start
+pnpm --filter @rbs-ai/api build
+pnpm --filter @rbs-ai/api start
 ```
 
 命令：
 
 | 命令 | 说明 |
 |---|---|
-| `pnpm --filter @rbs-ai/agent migration:run` | 执行迁移 |
-| `pnpm --filter @rbs-ai/agent migration:revert` | 回滚上一份迁移 |
-| `pnpm --filter @rbs-ai/agent typecheck` | 类型检查 |
+| `pnpm --filter @rbs-ai/api migration:run` | 执行迁移 |
+| `pnpm --filter @rbs-ai/api migration:revert` | 回滚上一份迁移 |
+| `pnpm --filter @rbs-ai/api typecheck` | 类型检查 |
 
 ## API 与配置
 
@@ -79,6 +81,11 @@ pnpm --filter @rbs-ai/agent start
 |---|---|---|
 | GET | /test | 服务自检 |
 | GET | /test/db | 数据库连通自检，执行 SELECT 1 |
+| GET | /sse/events?channel=0 | 按 channel 建立浏览器 SSE 连接 |
+| POST | /task/start | 提交 `{ input, channel }` 启动 task MOCK，返回 `taskId` |
+| POST | /task/stop | 按 `taskId` 停止 task MOCK |
+
+`/task/start` 与 `/task/stop` 返回 `{ success, errorMsg, data }`；SSE 事件只包含 `{ type: "agent_text", payload }`。channel 只做接收方路由，不是鉴权凭据；本轮 playground 固定传 `"0"`，因此多个页面会收到同一份输出。
 
 ### 表结构
 
@@ -93,7 +100,7 @@ curl http://127.0.0.1:8866/test/db
 
 ## 约束
 
-- 只提供对话四张表与自检接口；不含 mock agent、业务接口、SSE、鉴权与多租户
+- task 为内存中的单任务 MOCK，不调用真实 agent，不写数据库；不支持鉴权与多租户
 - 表结构以迁移文件为准，修改后同步更新上述文档
 
 ## 贡献

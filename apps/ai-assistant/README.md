@@ -2,14 +2,15 @@
 
 中文 | [English](./README.en.md)
 
-RBS 大屏编辑器的 AI 助手 UI SDK（空壳），为大屏编辑器提供独立的助手入口。当前只提供三种 UI 形态与交互壳，不接后端、不发送消息、不修改画布；会话、SSE 与画布操作由独立的 Agent 服务后续接入。整体设计见 [架构设计](../../docs/architecture.md)。
+RBS 大屏编辑器的 AI 助手 SDK，为大屏编辑器提供独立的助手入口。助手组件自己负责与 agent 后端的 SSE 和 HTTP 通信，并维护展示消息与任务状态；宿主只负责挂载组件和保存视图状态。整体设计见 [架构设计](../../docs/architecture.md)。
 
 ## 功能
 
 - 圆形 AI 入口：父容器右下角，点击展开。
 - 横向输入条：宽度跟随父容器（父容器宽度减 24px），高度 126px。
 - 竖向聊天框：默认 420×520，可拖标题移动、八向缩放、切换横竖。
-- 空态引导、示例问题、输入卡与发送按钮，全部为 UI 空壳。
+- 空态引导、消息区、示例问题、输入卡以及发送/停止入口。
+- 通过 `GET /sse/events?channel=0` 接收 `agent_text`，通过 `/task/start`、`/task/stop` 控制任务。
 - 支持 React 组件与命令式 `mountAssistant` 两种接入方式。
 
 ## 安装
@@ -31,6 +32,8 @@ pnpm dev:ai
 ```
 
 默认地址 http://localhost:11002。
+
+本地联调前先启动 `server/api`（`pnpm dev:api`）；本包的开发服务器将 `/sse` 和 `/task` 代理到 `http://127.0.0.1:8866`。
 
 构建全部 SDK（editor + assistant）：
 
@@ -85,9 +88,11 @@ assistant.destroy();
 
 `mountAssistant(el: HTMLElement): { destroy: () => void }` 在 `el` 中挂载助手并返回销毁方法。
 
-导出类型：`AiAssistantProps`、`AssistantTaskLog`、`AssistantTaskStatus`、`AssistantViewState`。
+导出类型：`AiAssistantProps`、`AssistantMessage`、`AssistantTaskLog`、`AssistantTaskStatus`、`AssistantViewState`。
 
 宿主父容器必须是 `position: relative`；横向输入条的宽度读取该父容器，竖向聊天框使用 `fixed` 定位。SDK 本身不读写浏览器存储。
+
+SSE 连接、任务 `taskId` 和展示消息由助手 SDK 管理，发送与停止不需要宿主回调。当前固定使用 `channel=0`；SSE 断开或浏览器刷新后的恢复不在本轮范围内。
 
 ## 示例
 
@@ -102,7 +107,7 @@ assistant.destroy();
 
 ## 约束
 
-- 只做 UI 空壳：不接后端、不接模型、不发送、不修改画布。
+- 助手 SDK 自身负责 SSE 连接和 task 接口调用，不接真实模型，不修改画布。
 - 不依赖 `@rbs-ai/editor`，可挂到任意 React 宿主。
 - 样式全部以 `rbs-ai-` 前缀隔离，不引入 antd 全局样式。
 - playground 通过 workspace 依赖消费本包，详见 [apps/playground](../playground/README.md)。

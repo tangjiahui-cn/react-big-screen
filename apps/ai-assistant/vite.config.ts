@@ -5,6 +5,10 @@ export default defineConfig({
   server: {
     host: "0.0.0.0",
     port: 11002,
+    proxy: {
+      "/sse": "http://127.0.0.1:8866",
+      "/task": "http://127.0.0.1:8866",
+    },
   },
   base: "./",
   plugins: [react()],

@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react"
 import { Button, Select, Space, Tooltip } from "antd";
 import { EXAMPLE, RbsEngine, startDriver } from "@rbs-ai/editor";
 import { AiAssistant } from "@rbs-ai/ai-assistant";
-import type { AssistantTaskLog, AssistantViewState } from "@rbs-ai/ai-assistant";
+import type { AssistantViewState } from "@rbs-ai/ai-assistant";
 import type { JsonType } from "@rbs-ai/editor";
 import { savePreviewJSON } from "./PreviewPage";
 
@@ -23,15 +23,6 @@ const MODE_OPTIONS: { value: Mode; label: string }[] = [
 const SAVED_JSON_KEY = "json";
 const EXAMPLE_STORAGE_KEY = "rbs.playground.example";
 const ASSISTANT_STATE_KEY = "rbs.playground.assistant";
-
-/** 演示任务日志 */
-const DEMO_TASK_LOG: AssistantTaskLog = {
-  status: "running",
-  text: "正在添加 6 个组件…",
-  step: 3,
-  total: 5,
-  elapsed: "12s",
-};
 
 /** 读取编辑器保存的大屏 JSON */
 function readSavedJSON(): JsonType | undefined {
@@ -222,7 +213,6 @@ export default function App() {
           <AiAssistant
             defaultViewState={assistantStateRef.current}
             onViewStateChange={handleAssistantStateChange}
-            taskLog={DEMO_TASK_LOG}
           />
         ),
       });

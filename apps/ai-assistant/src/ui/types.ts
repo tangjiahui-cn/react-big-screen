@@ -1,6 +1,14 @@
 /** 助手形态 */
 export type AssistantMode = "closed" | "horizontal" | "vertical";
 
+/** 对话展示消息 */
+export interface AssistantMessage {
+  /** 展示角色 */
+  role: "user" | "assistant";
+  /** 展示文本 */
+  text: string;
+}
+
 /** 任务状态 */
 export type AssistantTaskStatus = "running" | "done" | "failed";
 
