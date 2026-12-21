@@ -1,14 +1,14 @@
 import { createRoot } from "react-dom/client";
-import { AiAssistant } from "../ui/AiAssistant";
+import { AiAssistant } from "../components/AiAssistant";
 
-export { AiAssistant } from "../ui/AiAssistant";
-export type { AiAssistantProps } from "../ui/AiAssistant";
+export { AiAssistant } from "../components/AiAssistant";
+export type { AiAssistantProps } from "../components/AiAssistant";
 export type {
   AssistantMessage,
   AssistantTaskLog,
   AssistantTaskStatus,
   AssistantViewState,
-} from "../ui/types";
+} from "../types";
 
 /** 挂载 AI 助手，返回销毁方法 */
 export function mountAssistant(el: HTMLElement): { destroy: () => void } {

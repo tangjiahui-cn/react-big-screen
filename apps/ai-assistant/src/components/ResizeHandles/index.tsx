@@ -1,5 +1,6 @@
 import type { PointerEvent as ReactPointerEvent } from "react";
-import type { ResizeDirection } from "./types";
+import type { ResizeDirection } from "../../types";
+import styles from "./index.module.less";
 
 const DIRECTIONS: ResizeDirection[] = ["n", "s", "e", "w", "nw", "ne", "sw", "se"];
 
@@ -20,7 +21,12 @@ export function ResizeHandles(props: ResizeHandlesProps) {
       {DIRECTIONS.map((dir) => (
         <div
           key={dir}
-          className={["rbs-ai-rz", `rbs-ai-rz-${dir}`, props.activeDir === dir ? "is-active" : ""]
+          className={[
+            "rbs-ai-rz",
+            `rbs-ai-rz-${dir}`,
+            styles.component,
+            props.activeDir === dir ? "is-active" : "",
+          ]
             .filter(Boolean)
             .join(" ")}
           onPointerDown={(event) => props.onResizeStart(event, dir)}

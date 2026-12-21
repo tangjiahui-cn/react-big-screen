@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { AiAssistant } from "../export";
-import "./dev.css";
+import { AiAssistant } from "../../export";
+import styles from "./index.module.less";
 
 /**
  * 本地调试页
@@ -42,13 +42,13 @@ export function DevPage() {
   }, []);
 
   return (
-    <main className='rbs-ai-dev'>
-      <section className='rbs-ai-dev-host' ref={hostRef}>
-        <div className='rbs-ai-dev-label'>SDK 父容器 · 挂载点</div>
-        <div className='rbs-ai-dev-size'>{size}</div>
+    <main className={styles.root}>
+      <section className={styles.host} ref={hostRef}>
+        <div className={styles.label}>SDK 父容器 · 挂载点</div>
+        <div className={styles.size}>{size}</div>
         <AiAssistant />
       </section>
-      <p className='rbs-ai-dev-hint'>
+      <p className={styles.hint}>
         点击右下角 AI 按钮展开；矩形切换横/竖；下划线收起。竖向可拖标题移动、拖四边/四角改大小。
       </p>
     </main>

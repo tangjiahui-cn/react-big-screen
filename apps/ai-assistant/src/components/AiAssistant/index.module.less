@@ -1,0 +1,257 @@
+
+:global .rbs-ai-root {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  color: #1f2329;
+  font-family: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  --rbs-ai-primary: #096dd9;
+  --rbs-ai-primary-soft: #eaf3fe;
+  --rbs-ai-text: #1f2329;
+  --rbs-ai-text-2: #5c5f66;
+  --rbs-ai-text-3: #8a8f99;
+  --rbs-ai-text-4: #a8adb5;
+  --rbs-ai-border: #e7e7e7;
+  --rbs-ai-border-soft: #f0f1f4;
+  --rbs-ai-panel: #ffffff;
+  --rbs-ai-body: #fafbfc;
+  --rbs-ai-shadow: 0 24px 60px rgba(11, 27, 54, 0.22), 0 4px 12px rgba(11, 27, 54, 0.08);
+  --rbs-ai-bar-height: 105px;
+  --rbs-ai-task-visible: 32px;
+}
+
+
+
+:global .rbs-ai-root *,
+:global .rbs-ai-root *::before,
+:global .rbs-ai-root *::after {
+  box-sizing: border-box;
+}
+
+
+
+:global .rbs-ai-root button,
+:global .rbs-ai-root textarea {
+  font-family: inherit;
+}
+
+
+
+:global .rbs-ai-root button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+
+
+:global .rbs-ai-mount {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+
+
+:global .rbs-ai-panel {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  width: 58px;
+  height: 58px;
+  border: 1px solid #dde2ea;
+  border-radius: 29px;
+  background: var(--rbs-ai-panel);
+  box-shadow: 0 8px 20px rgba(11, 27, 54, 0.08);
+  overflow: hidden;
+  pointer-events: none;
+  transition: width 0.36s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.36s cubic-bezier(0.2, 0.8, 0.2, 1), border-radius 0.36s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.24s ease;
+}
+
+
+
+:global .rbs-ai-root.is-open .rbs-ai-panel {
+  width: var(--rbs-ai-open-width, 976px);
+  height: var(--rbs-ai-bar-height);
+  border-radius: 20px;
+  pointer-events: auto;
+  box-shadow: var(--rbs-ai-shadow);
+}
+
+
+
+:global .rbs-ai-root.is-open:not(.is-morphing):not(.is-switching) .rbs-ai-panel {
+  overflow: visible;
+  transition: border-radius 0.36s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.24s ease;
+}
+
+
+
+:global .rbs-ai-root.is-open:not(.is-vertical) .rbs-ai-panel {
+  box-shadow: var(--rbs-ai-shadow), 0 -10px 26px rgba(11, 27, 54, 0.12);
+}
+
+
+
+:global .rbs-ai-root.is-open.is-vertical .rbs-ai-panel {
+  position: fixed;
+  left: var(--rbs-ai-chat-left, 120px);
+  top: var(--rbs-ai-chat-top, 120px);
+  right: auto;
+  bottom: auto;
+  width: var(--rbs-ai-chat-width, 420px);
+  height: var(--rbs-ai-chat-height, 520px);
+  border-radius: 12px;
+}
+
+
+
+:global .rbs-ai-root.is-switching .rbs-ai-panel,
+:global .rbs-ai-root.is-resizing .rbs-ai-panel {
+  transition: none !important;
+}
+
+
+
+:global .rbs-ai-fab {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--rbs-ai-primary);
+  box-shadow: 0 10px 24px rgba(9, 109, 217, 0.28);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+
+
+:global .rbs-ai-fab:hover {
+  background: #0050b3;
+}
+
+
+
+:global .rbs-ai-root.is-open .rbs-ai-fab {
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+}
+
+
+
+:global .rbs-ai-fab:focus-visible {
+  outline: 2px solid rgba(9, 109, 217, 0.4);
+  outline-offset: 3px;
+}
+
+
+
+:global .rbs-ai-content {
+  position: absolute;
+  inset: 0;
+  padding: 20px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.16s ease, visibility 0s linear 0.16s;
+}
+
+
+
+:global .rbs-ai-root.is-open .rbs-ai-content {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.16s ease;
+}
+
+
+
+:global .rbs-ai-root.is-vertical .rbs-ai-content {
+  padding: 0;
+}
+
+
+
+:global .rbs-ai-icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+
+
+:global .rbs-ai-icon-fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+
+
+:global .rbs-ai-header {
+  display: none;
+}
+
+
+
+:global .rbs-ai-root.is-vertical .rbs-ai-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 48px;
+  padding: 8px 52px 0 16px;
+  border-bottom: 1px solid var(--rbs-ai-border-soft);
+  color: var(--rbs-ai-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: grab;
+  user-select: none;
+}
+
+
+
+:global .rbs-ai-root.is-dragging .rbs-ai-header {
+  cursor: grabbing;
+}
+
+
+
+@media (prefers-reduced-motion: reduce) {
+  :global .rbs-ai-panel,
+  :global .rbs-ai-content,
+  :global .rbs-ai-fab,
+  :global .rbs-ai-icon-btn,
+  :global .rbs-ai-suggestion,
+  :global .rbs-ai-input,
+  :global .rbs-ai-send,
+  :global .rbs-ai-task,
+  :global .rbs-ai-task-head,
+  :global .rbs-ai-task-arrow,
+  :global .rbs-ai-task-handle,
+  :global .rbs-ai-task-handle-bar,
+  :global .rbs-ai-rz::after {
+    transition: none;
+  }
+
+}
+
+.component {}

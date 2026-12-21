@@ -1,4 +1,5 @@
-import { SparkleIcon } from "./icons/SparkleIcon";
+import { SparkleIcon } from "../icons/SparkleIcon";
+import styles from "./index.module.less";
 
 /** 空态引导入参 */
 export interface ChatEmptyProps {
@@ -17,7 +18,7 @@ const SUGGESTIONS = [
  */
 export function ChatEmpty(props: ChatEmptyProps) {
   return (
-    <div className='rbs-ai-empty'>
+    <div className={`rbs-ai-empty ${styles.component}`}>
       <div className='rbs-ai-empty-icon'>
         <SparkleIcon />
       </div>

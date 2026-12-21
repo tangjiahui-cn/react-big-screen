@@ -1,0 +1,457 @@
+
+
+
+:global .rbs-ai-prompts {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+}
+
+
+
+:global .rbs-ai-prompts-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+
+
+:global .rbs-ai-prompts-scroll {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 12px), transparent 100%);
+}
+
+
+
+:global .rbs-ai-prompts-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+
+
+:global .rbs-ai-prompt {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 12px;
+  background: #f4f7fb;
+  color: #7b8ba6;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+
+
+:global .rbs-ai-prompt:first-child {
+  background: #eef3fa;
+}
+
+
+
+:global .rbs-ai-prompt:hover {
+  background: #eef3fa;
+  color: #5c7599;
+}
+
+
+
+:global .rbs-ai-prompts-next {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--rbs-ai-text-4);
+  font-size: 14px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+
+
+:global .rbs-ai-prompts-next:hover {
+  color: var(--rbs-ai-primary);
+}
+
+
+
+/* 新建对话入口 */
+:global .rbs-ai-new-chat-wrap {
+  position: relative;
+  flex: none;
+  display: flex;
+}
+
+
+
+:global .rbs-ai-new-chat {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f3f6;
+  color: var(--rbs-ai-text);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+
+
+:global .rbs-ai-new-chat:hover {
+  background: #e7ebf0;
+}
+
+
+
+:global .rbs-ai-new-chat:focus-visible {
+  outline: 2px solid rgba(9, 109, 217, 0.4);
+  outline-offset: 1px;
+}
+
+
+
+:global .rbs-ai-new-chat .rbs-ai-icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.7;
+}
+
+
+
+/* 新建对话按钮的悬停提示 */
+:global .rbs-ai-tooltip {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 8;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #262b33;
+  box-shadow: 0 6px 16px rgba(15, 32, 58, 0.18);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(2px);
+  transition: opacity 0.12s ease, transform 0.12s ease, visibility 0s linear 0.12s;
+}
+
+
+
+:global .rbs-ai-new-chat-wrap:hover .rbs-ai-tooltip,
+:global .rbs-ai-new-chat-wrap:focus-within .rbs-ai-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition-delay: 0.3s;
+}
+
+
+
+:global .rbs-ai-new-chat-wrap.is-open .rbs-ai-tooltip {
+  opacity: 0;
+  visibility: hidden;
+  transition-delay: 0s;
+}
+
+
+
+:global .rbs-ai-tooltip-right {
+  left: 50%;
+  right: auto;
+  transform: translate(-50%, 2px);
+}
+
+
+
+:global .rbs-ai-send-wrap:hover .rbs-ai-tooltip,
+:global .rbs-ai-send-wrap:focus-within .rbs-ai-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition-delay: 0.3s;
+}
+
+
+
+:global .rbs-ai-input {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+
+
+:global .rbs-ai-root.is-vertical .rbs-ai-input {
+  flex: none;
+  margin: 0 12px 12px;
+  padding: 12px 14px 10px;
+  border: 1px solid var(--rbs-ai-border);
+  border-radius: 12px;
+  background: var(--rbs-ai-panel);
+  box-shadow: 0 4px 14px rgba(11, 27, 54, 0.06);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+
+
+:global .rbs-ai-root.is-vertical .rbs-ai-input:focus-within {
+  border-color: var(--rbs-ai-primary);
+  box-shadow: 0 0 0 3px rgba(9, 109, 217, 0.08), 0 4px 14px rgba(11, 27, 54, 0.06);
+}
+
+
+
+:global .rbs-ai-textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: var(--rbs-ai-text-2);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+
+
+:global .rbs-ai-root.is-vertical .rbs-ai-textarea {
+  flex: none;
+  min-height: 48px;
+  padding-right: 0;
+}
+
+
+
+:global .rbs-ai-textarea::placeholder {
+  color: var(--rbs-ai-text-4);
+}
+
+
+
+:global .rbs-ai-bar {
+  flex: none;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+
+
+:global .rbs-ai-bar-right {
+  flex: none;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+
+
+:global .rbs-ai-bar-right .rbs-ai-actions {
+  position: static;
+  top: auto;
+  right: auto;
+  z-index: auto;
+}
+
+
+
+:global .rbs-ai-hint {
+  color: var(--rbs-ai-text-4);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+
+
+:global .rbs-ai-send-wrap {
+  position: relative;
+  flex: none;
+  display: flex;
+}
+
+
+
+:global .rbs-ai-send {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--rbs-ai-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+
+
+:global .rbs-ai-send:hover {
+  background: #0050b3;
+}
+
+
+
+:global .rbs-ai-send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+
+
+:global .rbs-ai-send:disabled:hover {
+  background: var(--rbs-ai-primary);
+}
+
+
+
+:global .rbs-ai-send.is-stop:disabled {
+  opacity: 1;
+}
+
+
+
+:global .rbs-ai-send:active {
+  transform: scale(0.94);
+}
+
+
+
+:global .rbs-ai-send:focus-visible {
+  outline: 2px solid rgba(9, 109, 217, 0.4);
+  outline-offset: 2px;
+}
+
+
+
+:global .rbs-ai-send .rbs-ai-icon {
+  width: 13px;
+  height: 13px;
+}
+
+
+
+/* 输入条上方的新建对话菜单 */
+:global .rbs-ai-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 4;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #e6e9ef;
+  border-radius: 14px;
+  background: var(--rbs-ai-panel);
+  box-shadow: 0 18px 44px rgba(15, 32, 58, 0.14), 0 2px 8px rgba(15, 32, 58, 0.06);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px) scale(0.995);
+  transform-origin: center bottom;
+  pointer-events: none;
+  transition: opacity 0.14s ease, transform 0.14s ease, visibility 0s linear 0.14s;
+}
+
+
+
+:global .rbs-ai-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+
+
+:global .rbs-ai-menu-item {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--rbs-ai-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+
+
+:global .rbs-ai-menu-item:hover,
+:global .rbs-ai-menu-item:focus-visible {
+  background: #f4f6f9;
+  outline: none;
+}
+
+
+
+:global .rbs-ai-menu-item .rbs-ai-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--rbs-ai-text-2);
+}
+
+
+
+:global .rbs-ai-menu-item-label {
+  font-size: 13.5px;
+}
+
+
+
+:global .rbs-ai-menu-item-en {
+  color: var(--rbs-ai-text-4);
+  font-size: 12px;
+}
+
+
+
+:global .rbs-ai-menu-item-hint {
+  margin-left: auto;
+  color: var(--rbs-ai-text-3);
+  font-size: 12px;
+}
+
+.component {}

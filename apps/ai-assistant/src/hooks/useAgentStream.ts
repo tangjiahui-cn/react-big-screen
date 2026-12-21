@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AgentEvent } from "@rbs-ai/agent-protocol";
-import type { AssistantMessage } from "./types";
+import type { AssistantMessage } from "../types";
 
 interface ApiResponse<T> {
   success: boolean;
