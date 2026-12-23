@@ -7,10 +7,10 @@ React-Big-Screen 是一个从0到1设计的 React 可视化编辑器。
 - 当修改此文件（AGENTS.md 或 CLAUDE.md）时，必须要用户确认可以后才允许。
 - 新增、删除或移动 `packages/*`、`apps/*`、`server/*`、`docs/*` 下的包或目录时，必须在同一次变更中同步更新本文件「仓库结构」段落（修改本文件前先取得用户确认）。
 - 执行任何操作前，必须读取并遵循 [docs/principles.md](docs/principles.md)。
-- 写会落地的前端代码或注释（含回复中的代码块）前，必须读取并遵循 [docs/code-comment.md](docs/code-comment.md)。
+- 写会落地的代码或注释（含回复中的代码块）前，必须读取并遵循 [docs/code-comment.md](docs/code-comment.md)。
 - 开发或修改 Web（React）应用时，必须遵循 [docs/web.md](docs/web.md) 的组件与 hooks 目录规范。
 - 修改 `/packages/editor/src` 目录前，必须读取 [docs/architecture.md](docs/architecture.md)。
-- 修改 `conversation` / `turn` / `step` / `block` 的字段、类型、索引、外键或写入规则时，必须同步更新 [docs/design/conversation-schema.md](docs/design/conversation-schema.md)。
+- 修改 `conversation` / `turn` / `step` / `message` 的字段、类型、索引、外键或写入规则时，必须同步更新 [docs/design/conversation-schema.md](docs/design/conversation-schema.md)。
 
 ## 仓库结构
 

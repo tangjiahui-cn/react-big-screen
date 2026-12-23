@@ -6,7 +6,7 @@ AI big-screen backend service built with NestJS + TypeORM. It currently contains
 
 ## Features
 
-- Four conversation tables: conversation / turn / step / block
+- Four conversation tables: conversation / turn / step / message
 - TypeORM entities and migrations, synchronize disabled
 - .env validation; the service fails to start when a required variable is missing
 - Health endpoints: /test, /test/db

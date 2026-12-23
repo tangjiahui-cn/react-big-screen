@@ -6,7 +6,7 @@ AI 大屏后端服务：NestJS + TypeORM。当前包含 task 与 SSE 的最小 M
 
 ## 功能
 
-- conversation / turn / step / block 四张对话表
+- conversation / turn / step / message 四张对话表
 - TypeORM 实体与迁移，关闭 synchronize
 - .env 配置校验，缺少必需变量时启动失败
 - 自检接口 /test、/test/db
