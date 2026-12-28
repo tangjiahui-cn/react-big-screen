@@ -16,9 +16,7 @@
 
 @boxShadowRadius: 10px;
 @boxShadowColor: @borderColor;
-@boxShadow:
-  2px 0 @boxShadowRadius @boxShadowColor,
-  -2px 0 @boxShadowRadius @boxShadowColor,
+@boxShadow: 2px 0 @boxShadowRadius @boxShadowColor, -2px 0 @boxShadowRadius @boxShadowColor,
   0 2px @boxShadowRadius @boxShadowColor;
 
 .flexCenter {
@@ -48,7 +46,7 @@
 
 .icon_clickable {
   cursor: pointer;
-  transition: all .3s;
+  transition: all 0.3s;
 
   &:hover {
     color: @primaryHover !important;

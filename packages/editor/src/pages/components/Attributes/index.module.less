@@ -10,16 +10,16 @@
   height: 100%;
   overflow: hidden;
   background: #fff;
-  box-shadow: -2px 0 10px rgba(0, 0, 0, .1);
+  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
   color: @color;
-  transition: width .2s ease;
+  transition: width 0.2s ease;
 
   &_collapsed {
     width: 0;
     box-shadow: none;
   }
 
-  :global{
+  :global {
     // 重置antd字体颜色、大小
     [class^="ant"] {
       color: @color;

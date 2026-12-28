@@ -24,6 +24,7 @@
     "build-analysis:esm": "pnpm --filter @rbs-ai/editor build-analysis:esm",
     "build:playground": "turbo run build --filter=@rbs-ai/playground",
     "lint": "eslint .",
+    "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
     "preview": "pnpm --filter @rbs-ai/editor preview",
@@ -37,9 +38,12 @@
     }
   },
   "lint-staged": {
-    "**/*.{js,jsx,ts,tsx}": [
+    "**/*.{js,jsx,ts,tsx,mts}": [
       "prettier --write",
       "eslint --fix"
+    ],
+    "**/*.{css,less,html}": [
+      "prettier --write"
     ]
   },
   "devDependencies": {

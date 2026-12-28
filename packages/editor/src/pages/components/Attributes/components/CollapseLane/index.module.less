@@ -1,6 +1,6 @@
 .lane {
   --lane-rest-bg: transparent;
-  --lane-hover-bg: rgba(0, 0, 0, .08);
+  --lane-hover-bg: rgba(0, 0, 0, 0.08);
   position: absolute;
   left: -12px;
   top: 0;
@@ -13,7 +13,7 @@
   cursor: pointer;
   background: var(--lane-rest-bg);
   outline: none;
-  transition: background .15s linear;
+  transition: background 0.15s linear;
 
   &:hover,
   &:focus-visible {
@@ -21,8 +21,8 @@
   }
 
   &_collapsed {
-    --lane-rest-bg: rgba(0, 0, 0, .06);
-    --lane-hover-bg: rgba(0, 0, 0, .15);
+    --lane-rest-bg: rgba(0, 0, 0, 0.06);
+    --lane-hover-bg: rgba(0, 0, 0, 0.15);
   }
 
   &_animating {
@@ -42,5 +42,5 @@
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, .92);
+  background: rgba(255, 255, 255, 0.92);
 }

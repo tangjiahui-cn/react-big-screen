@@ -1,6 +1,3 @@
-
-
-
 :global .rbs-ai-prompts {
   flex: 1;
   min-width: 0;
@@ -10,8 +7,6 @@
   height: 30px;
 }
 
-
-
 :global .rbs-ai-prompts-left {
   flex: 1;
   min-width: 0;
@@ -19,8 +14,6 @@
   align-items: center;
   gap: 8px;
 }
-
-
 
 :global .rbs-ai-prompts-scroll {
   flex: 1;
@@ -35,13 +28,9 @@
   mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 12px), transparent 100%);
 }
 
-
-
 :global .rbs-ai-prompts-scroll::-webkit-scrollbar {
   display: none;
 }
-
-
 
 :global .rbs-ai-prompt {
   flex: none;
@@ -60,20 +49,14 @@
   cursor: pointer;
 }
 
-
-
 :global .rbs-ai-prompt:first-child {
   background: #eef3fa;
 }
-
-
 
 :global .rbs-ai-prompt:hover {
   background: #eef3fa;
   color: #5c7599;
 }
-
-
 
 :global .rbs-ai-prompts-next {
   flex: none;
@@ -88,13 +71,9 @@
   cursor: pointer;
 }
 
-
-
 :global .rbs-ai-prompts-next:hover {
   color: var(--rbs-ai-primary);
 }
-
-
 
 /* 新建对话入口 */
 :global .rbs-ai-new-chat-wrap {
@@ -102,8 +81,6 @@
   flex: none;
   display: flex;
 }
-
-
 
 :global .rbs-ai-new-chat {
   width: 28px;
@@ -119,28 +96,20 @@
   transition: background 0.15s ease;
 }
 
-
-
 :global .rbs-ai-new-chat:hover {
   background: #e7ebf0;
 }
-
-
 
 :global .rbs-ai-new-chat:focus-visible {
   outline: 2px solid rgba(9, 109, 217, 0.4);
   outline-offset: 1px;
 }
 
-
-
 :global .rbs-ai-new-chat .rbs-ai-icon {
   width: 14px;
   height: 14px;
   stroke-width: 1.7;
 }
-
-
 
 /* 新建对话按钮的悬停提示 */
 :global .rbs-ai-tooltip {
@@ -163,8 +132,6 @@
   transition: opacity 0.12s ease, transform 0.12s ease, visibility 0s linear 0.12s;
 }
 
-
-
 :global .rbs-ai-new-chat-wrap:hover .rbs-ai-tooltip,
 :global .rbs-ai-new-chat-wrap:focus-within .rbs-ai-tooltip {
   opacity: 1;
@@ -173,23 +140,17 @@
   transition-delay: 0.3s;
 }
 
-
-
 :global .rbs-ai-new-chat-wrap.is-open .rbs-ai-tooltip {
   opacity: 0;
   visibility: hidden;
   transition-delay: 0s;
 }
 
-
-
 :global .rbs-ai-tooltip-right {
   left: 50%;
   right: auto;
   transform: translate(-50%, 2px);
 }
-
-
 
 :global .rbs-ai-send-wrap:hover .rbs-ai-tooltip,
 :global .rbs-ai-send-wrap:focus-within .rbs-ai-tooltip {
@@ -199,16 +160,12 @@
   transition-delay: 0.3s;
 }
 
-
-
 :global .rbs-ai-input {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
 }
-
-
 
 :global .rbs-ai-root.is-vertical .rbs-ai-input {
   flex: none;
@@ -221,14 +178,10 @@
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-
-
 :global .rbs-ai-root.is-vertical .rbs-ai-input:focus-within {
   border-color: var(--rbs-ai-primary);
   box-shadow: 0 0 0 3px rgba(9, 109, 217, 0.08), 0 4px 14px rgba(11, 27, 54, 0.06);
 }
-
-
 
 :global .rbs-ai-textarea {
   flex: 1;
@@ -244,21 +197,15 @@
   line-height: 1.55;
 }
 
-
-
 :global .rbs-ai-root.is-vertical .rbs-ai-textarea {
   flex: none;
   min-height: 48px;
   padding-right: 0;
 }
 
-
-
 :global .rbs-ai-textarea::placeholder {
   color: var(--rbs-ai-text-4);
 }
-
-
 
 :global .rbs-ai-bar {
   flex: none;
@@ -268,8 +215,6 @@
   gap: 8px;
 }
 
-
-
 :global .rbs-ai-bar-right {
   flex: none;
   margin-left: auto;
@@ -278,8 +223,6 @@
   gap: 8px;
 }
 
-
-
 :global .rbs-ai-bar-right .rbs-ai-actions {
   position: static;
   top: auto;
@@ -287,23 +230,17 @@
   z-index: auto;
 }
 
-
-
 :global .rbs-ai-hint {
   color: var(--rbs-ai-text-4);
   font-size: 10px;
   white-space: nowrap;
 }
 
-
-
 :global .rbs-ai-send-wrap {
   position: relative;
   flex: none;
   display: flex;
 }
-
-
 
 :global .rbs-ai-send {
   width: 30px;
@@ -320,52 +257,36 @@
   transition: background 0.2s ease, transform 0.2s ease;
 }
 
-
-
 :global .rbs-ai-send:hover {
   background: #0050b3;
 }
-
-
 
 :global .rbs-ai-send:disabled {
   opacity: 0.45;
   cursor: default;
 }
 
-
-
 :global .rbs-ai-send:disabled:hover {
   background: var(--rbs-ai-primary);
 }
-
-
 
 :global .rbs-ai-send.is-stop:disabled {
   opacity: 1;
 }
 
-
-
 :global .rbs-ai-send:active {
   transform: scale(0.94);
 }
-
-
 
 :global .rbs-ai-send:focus-visible {
   outline: 2px solid rgba(9, 109, 217, 0.4);
   outline-offset: 2px;
 }
 
-
-
 :global .rbs-ai-send .rbs-ai-icon {
   width: 13px;
   height: 13px;
 }
-
-
 
 /* 输入条上方的新建对话菜单 */
 :global .rbs-ai-menu {
@@ -387,8 +308,6 @@
   transition: opacity 0.14s ease, transform 0.14s ease, visibility 0s linear 0.14s;
 }
 
-
-
 :global .rbs-ai-menu.is-open {
   opacity: 1;
   visibility: visible;
@@ -396,8 +315,6 @@
   pointer-events: auto;
   transition-delay: 0s;
 }
-
-
 
 :global .rbs-ai-menu-item {
   width: 100%;
@@ -416,15 +333,11 @@
   transition: background 0.12s ease;
 }
 
-
-
 :global .rbs-ai-menu-item:hover,
 :global .rbs-ai-menu-item:focus-visible {
   background: #f4f6f9;
   outline: none;
 }
-
-
 
 :global .rbs-ai-menu-item .rbs-ai-icon {
   flex: none;
@@ -433,20 +346,14 @@
   color: var(--rbs-ai-text-2);
 }
 
-
-
 :global .rbs-ai-menu-item-label {
   font-size: 13.5px;
 }
-
-
 
 :global .rbs-ai-menu-item-en {
   color: var(--rbs-ai-text-4);
   font-size: 12px;
 }
-
-
 
 :global .rbs-ai-menu-item-hint {
   margin-left: auto;
@@ -454,4 +361,5 @@
   font-size: 12px;
 }
 
-.component {}
+.component {
+}

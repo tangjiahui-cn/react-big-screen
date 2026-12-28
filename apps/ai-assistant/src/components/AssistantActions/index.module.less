@@ -1,6 +1,3 @@
-
-
-
 :global .rbs-ai-actions {
   position: absolute;
   top: 8px;
@@ -10,13 +7,9 @@
   gap: 2px;
 }
 
-
-
 :global .rbs-ai-root.is-vertical .rbs-ai-actions {
   top: 13px;
 }
-
-
 
 :global .rbs-ai-icon-btn {
   position: relative;
@@ -34,21 +27,15 @@
   transition: background 0.2s ease, color 0.2s ease;
 }
 
-
-
 :global .rbs-ai-icon-btn:hover {
   color: var(--rbs-ai-text);
   background: #f2f4f7;
 }
 
-
-
 :global .rbs-ai-icon-btn:focus-visible {
   outline: 2px solid rgba(9, 109, 217, 0.4);
   outline-offset: 1px;
 }
-
-
 
 :global .rbs-ai-icon-btn::after {
   content: attr(data-tooltip);
@@ -69,15 +56,11 @@
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
-
-
 :global .rbs-ai-icon-btn:hover::after,
 :global .rbs-ai-icon-btn:focus-visible::after {
   opacity: 1;
   transform: translate(-50%, 0);
 }
-
-
 
 :global .rbs-ai-root.is-vertical .rbs-ai-icon-btn::after {
   bottom: auto;
@@ -85,18 +68,15 @@
   transform: translate(-50%, -2px);
 }
 
-
-
 :global .rbs-ai-root.is-vertical .rbs-ai-icon-btn:hover::after,
 :global .rbs-ai-root.is-vertical .rbs-ai-icon-btn:focus-visible::after {
   transform: translate(-50%, 0);
 }
-
-
 
 :global .rbs-ai-icon-btn .rbs-ai-icon {
   width: 16px;
   height: 16px;
 }
 
-.component {}
+.component {
+}

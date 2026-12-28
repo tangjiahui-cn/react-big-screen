@@ -13,6 +13,11 @@ packages/editor/es/
 packages/editor/types/
 packages/editor/dist/
 apps/playground/dist/
+apps/ai-assistant/es/
+apps/ai-assistant/types/
+server/api/dist/
 
 /packages/Icon/*.js
 docs-dist
+.turbo
+.claude/tmp/

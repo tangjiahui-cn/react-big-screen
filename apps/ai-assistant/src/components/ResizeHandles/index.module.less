@@ -1,19 +1,12 @@
-
-
-
 :global .rbs-ai-rz {
   display: none;
 }
-
-
 
 :global .rbs-ai-root.is-vertical .rbs-ai-rz {
   position: absolute;
   z-index: 6;
   display: block;
 }
-
-
 
 :global .rbs-ai-rz-n {
   top: -4px;
@@ -23,8 +16,6 @@
   cursor: ns-resize;
 }
 
-
-
 :global .rbs-ai-rz-s {
   bottom: -4px;
   left: 12px;
@@ -32,8 +23,6 @@
   height: 8px;
   cursor: ns-resize;
 }
-
-
 
 :global .rbs-ai-rz-e {
   top: 12px;
@@ -43,8 +32,6 @@
   cursor: ew-resize;
 }
 
-
-
 :global .rbs-ai-rz-w {
   top: 12px;
   bottom: 12px;
@@ -52,8 +39,6 @@
   width: 8px;
   cursor: ew-resize;
 }
-
-
 
 :global .rbs-ai-rz-nw {
   top: -4px;
@@ -63,8 +48,6 @@
   cursor: nwse-resize;
 }
 
-
-
 :global .rbs-ai-rz-ne {
   top: -4px;
   right: -4px;
@@ -72,8 +55,6 @@
   height: 14px;
   cursor: nesw-resize;
 }
-
-
 
 :global .rbs-ai-rz-sw {
   bottom: -4px;
@@ -83,8 +64,6 @@
   cursor: nesw-resize;
 }
 
-
-
 :global .rbs-ai-rz-se {
   right: -4px;
   bottom: -4px;
@@ -92,8 +71,6 @@
   height: 14px;
   cursor: nwse-resize;
 }
-
-
 
 :global .rbs-ai-rz::after {
   content: "";
@@ -104,8 +81,6 @@
   transition: opacity 0.18s ease;
 }
 
-
-
 :global .rbs-ai-rz-n::after,
 :global .rbs-ai-rz-s::after {
   top: 50%;
@@ -115,8 +90,6 @@
   transform: translate(-50%, -50%);
 }
 
-
-
 :global .rbs-ai-rz-e::after,
 :global .rbs-ai-rz-w::after {
   top: 50%;
@@ -125,8 +98,6 @@
   height: 28px;
   transform: translate(-50%, -50%);
 }
-
-
 
 :global .rbs-ai-rz-nw::after,
 :global .rbs-ai-rz-ne::after,
@@ -140,11 +111,10 @@
   transform: translate(-50%, -50%);
 }
 
-
-
 :global .rbs-ai-rz:hover::after,
 :global .rbs-ai-rz.is-active::after {
   opacity: 1;
 }
 
-.component {}
+.component {
+}

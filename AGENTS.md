@@ -90,7 +90,9 @@ pnpm test -t "reports the 1-based line number"   # 只跑名字匹配的用例
 ## 项目风格
 
 - 代码风格见 [.eslintrc.js](.eslintrc.js)、[.prettierrc](.prettierrc)、[.editorconfig](.editorconfig)。
-- 格式化交给 prettier，不要手动调整缩进与换行。
+- 每次新增或修改代码后、结束任务前，必须对本次改动的代码文件执行 Prettier；未执行或 `prettier --check` 不通过，不算完成。
+- 先执行 `pnpm exec prettier --write <本次改动文件...>`，再用同一组文件执行 `pnpm exec prettier --check <本次改动文件...>`。
+- 只格式化本次改动文件；Prettier 结果就是最终格式，不再手改缩进、换行或空行。
 - lint / format 的忽略清单见 [.eslintignore](.eslintignore) 与 [.prettierignore](.prettierignore)。
 
 ## 文档语言

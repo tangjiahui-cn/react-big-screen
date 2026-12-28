@@ -1,6 +1,3 @@
-
-
-
 :global .rbs-ai-task {
   position: absolute;
   right: 24px;
@@ -20,13 +17,9 @@
   transition: height 0.28s ease;
 }
 
-
-
 :global .rbs-ai-root.is-task-resizing .rbs-ai-task {
   transition: none;
 }
-
-
 
 :global .rbs-ai-task-head {
   --rbs-ai-task-bg: #ffffff;
@@ -47,21 +40,15 @@
   cursor: pointer;
 }
 
-
-
 :global .rbs-ai-task-head:focus-visible {
   outline: 2px solid rgba(9, 109, 217, 0.4);
   outline-offset: -2px;
 }
 
-
-
 :global .rbs-ai-task-body {
   flex: 1;
   min-height: 0;
 }
-
-
 
 :global .rbs-ai-task-status {
   flex: none;
@@ -72,8 +59,6 @@
   justify-content: center;
 }
 
-
-
 .spinner {
   position: relative;
   width: 16px;
@@ -83,15 +68,11 @@
   animation: rbs-ai-task-spin 0.9s linear infinite;
 }
 
-
-
 @keyframes rbs-ai-task-spin {
   to {
     transform: rotate(360deg);
   }
 }
-
-
 
 .spinner::after {
   content: "";
@@ -100,8 +81,6 @@
   border-radius: 50%;
   background: var(--rbs-ai-task-bg);
 }
-
-
 
 :global .rbs-ai-task-done {
   width: 16px;
@@ -113,8 +92,6 @@
   background: var(--rbs-ai-primary);
 }
 
-
-
 :global .rbs-ai-task-done svg {
   width: 8px;
   height: 8px;
@@ -124,8 +101,6 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-
-
 
 :global .rbs-ai-task-failed {
   width: 16px;
@@ -140,8 +115,6 @@
   font-weight: 700;
 }
 
-
-
 :global .rbs-ai-task-text {
   flex: 0 1 auto;
   min-width: 0;
@@ -153,8 +126,6 @@
   font-weight: 500;
 }
 
-
-
 :global .rbs-ai-task-meta {
   flex: none;
   font-size: 11px;
@@ -163,14 +134,10 @@
   white-space: nowrap;
 }
 
-
-
 :global .rbs-ai-task-sep {
   margin: 0 2px;
   color: #d9dde3;
 }
-
-
 
 :global .rbs-ai-task-arrow {
   flex: none;
@@ -184,20 +151,14 @@
   transition: transform 0.2s ease;
 }
 
-
-
 :global .rbs-ai-task-arrow .rbs-ai-icon {
   width: 16px;
   height: 16px;
 }
 
-
-
 :global .rbs-ai-task.is-expanded .rbs-ai-task-arrow {
   transform: rotate(180deg);
 }
-
-
 
 :global .rbs-ai-task-handle {
   position: absolute;
@@ -217,14 +178,10 @@
   transition: opacity 0.18s ease;
 }
 
-
-
 :global .rbs-ai-task.is-expanded .rbs-ai-task-handle {
   opacity: 1;
   pointer-events: auto;
 }
-
-
 
 :global .rbs-ai-task-handle-bar {
   width: 36px;
@@ -234,13 +191,9 @@
   transition: background 0.18s ease;
 }
 
-
-
 :global .rbs-ai-task-handle:hover .rbs-ai-task-handle-bar {
   background: #c8d0da;
 }
-
-
 
 /* 菜单展开时隐藏被压住的任务行，避免露出边角 */
 :global .rbs-ai-root.is-menu-open .rbs-ai-task {
@@ -249,7 +202,8 @@
   transition: opacity 0.12s ease;
 }
 
-.component {}
+.component {
+}
 
 @media (prefers-reduced-motion: reduce) {
   .spinner {

@@ -1,4 +1,3 @@
-
 :global .rbs-ai-root {
   position: absolute;
   inset: 0;
@@ -23,36 +22,26 @@
   --rbs-ai-task-visible: 32px;
 }
 
-
-
 :global .rbs-ai-root *,
 :global .rbs-ai-root *::before,
 :global .rbs-ai-root *::after {
   box-sizing: border-box;
 }
 
-
-
 :global .rbs-ai-root button,
 :global .rbs-ai-root textarea {
   font-family: inherit;
 }
 
-
-
 :global .rbs-ai-root button {
   -webkit-tap-highlight-color: transparent;
 }
-
-
 
 :global .rbs-ai-mount {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-
-
 
 :global .rbs-ai-panel {
   position: absolute;
@@ -72,8 +61,6 @@
     box-shadow 0.24s ease;
 }
 
-
-
 :global .rbs-ai-root.is-open .rbs-ai-panel {
   width: var(--rbs-ai-open-width, 976px);
   height: var(--rbs-ai-bar-height);
@@ -82,20 +69,14 @@
   box-shadow: var(--rbs-ai-shadow);
 }
 
-
-
 :global .rbs-ai-root.is-open:not(.is-morphing):not(.is-switching) .rbs-ai-panel {
   overflow: visible;
   transition: border-radius 0.36s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.24s ease;
 }
 
-
-
 :global .rbs-ai-root.is-open:not(.is-vertical) .rbs-ai-panel {
   box-shadow: var(--rbs-ai-shadow), 0 -10px 26px rgba(11, 27, 54, 0.12);
 }
-
-
 
 :global .rbs-ai-root.is-open.is-vertical .rbs-ai-panel {
   position: fixed;
@@ -108,14 +89,10 @@
   border-radius: 12px;
 }
 
-
-
 :global .rbs-ai-root.is-switching .rbs-ai-panel,
 :global .rbs-ai-root.is-resizing .rbs-ai-panel {
   transition: none !important;
 }
-
-
 
 :global .rbs-ai-fab {
   position: absolute;
@@ -138,13 +115,9 @@
   transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
-
-
 :global .rbs-ai-fab:hover {
   background: #0050b3;
 }
-
-
 
 :global .rbs-ai-root.is-open .rbs-ai-fab {
   opacity: 0;
@@ -152,14 +125,10 @@
   pointer-events: none;
 }
 
-
-
 :global .rbs-ai-fab:focus-visible {
   outline: 2px solid rgba(9, 109, 217, 0.4);
   outline-offset: 3px;
 }
-
-
 
 :global .rbs-ai-content {
   position: absolute;
@@ -172,21 +141,15 @@
   transition: opacity 0.16s ease, visibility 0s linear 0.16s;
 }
 
-
-
 :global .rbs-ai-root.is-open .rbs-ai-content {
   opacity: 1;
   visibility: visible;
   transition: opacity 0.16s ease;
 }
 
-
-
 :global .rbs-ai-root.is-vertical .rbs-ai-content {
   padding: 0;
 }
-
-
 
 :global .rbs-ai-icon {
   width: 18px;
@@ -198,20 +161,14 @@
   stroke-linejoin: round;
 }
 
-
-
 :global .rbs-ai-icon-fill {
   fill: currentColor;
   stroke: none;
 }
 
-
-
 :global .rbs-ai-header {
   display: none;
 }
-
-
 
 :global .rbs-ai-root.is-vertical .rbs-ai-header {
   display: flex;
@@ -227,13 +184,9 @@
   user-select: none;
 }
 
-
-
 :global .rbs-ai-root.is-dragging .rbs-ai-header {
   cursor: grabbing;
 }
-
-
 
 @media (prefers-reduced-motion: reduce) {
   :global .rbs-ai-panel,
@@ -251,7 +204,7 @@
   :global .rbs-ai-rz::after {
     transition: none;
   }
-
 }
 
-.component {}
+.component {
+}
