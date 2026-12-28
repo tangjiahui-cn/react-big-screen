@@ -28,7 +28,6 @@ module.exports = {
     "react/no-children-prop": "off",
 
     // base
-    quotes: ["error", "double"],
     "no-console": "off",
     "no-debugger": "error",
     "react/display-name": "off",
